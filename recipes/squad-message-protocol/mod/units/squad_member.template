@@ -1,0 +1,41 @@
+[core]
+dont_load:true
+mass:20
+maxHp:80
+price:0
+radius:6
+tags:squad_member
+defineUnitMemory:unit leader, number acks, number moves
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:0.6
+
+[attack]
+canAttack:false
+
+[hiddenAction_register]
+autoTriggerOnEvent:created
+autoTriggerOnEventRecursionLimit:1
+requireConditional:if nearestUnit(withinRange=80,withTag='squad_leader',relation='ally')!=nullUnit
+sendMessageTo:nearestUnit(withinRange=80,withTag='squad_leader',relation='ally')
+sendMessageWithTags:squad_join
+sendMessageWithData:unit=self
+
+[hiddenAction_receiveAck]
+autoTriggerOnEvent:newMessage(withTag='squad_join_ack')
+autoTriggerOnEventRecursionLimit:1
+requireConditional:if memory.leader==nullUnit
+setUnitMemory:leader=eventSource,acks=memory.acks+1
+
+[hiddenAction_receiveMove]
+autoTriggerOnEvent:newMessage(withTag='squad_move')
+autoTriggerOnEventRecursionLimit:1
+requireConditional:if eventSource==memory.leader
+clearAllWaypoints:true
+addWaypoint_type:move
+addWaypoint_target_fromReference:eventData(name='target',type='unit')
+setUnitMemory:moves=memory.moves+1

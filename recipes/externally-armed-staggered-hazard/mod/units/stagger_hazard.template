@@ -1,0 +1,49 @@
+[core]
+dont_load:true
+mass:100
+maxHp:100
+price:0
+radius:5
+tags:stagger_hazard
+autoTriggerCooldownTime:0.1s
+defineUnitMemory:number armedEpoch, number armDelay, number state, number pulses
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_receiveArm]
+autoTriggerOnEvent:newMessage(withTag='hazard_arm')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventData(name='epoch',type='number')>memory.armedEpoch and memory.state<1 and eventSource.teamId==self.teamId
+setUnitMemory:armedEpoch=eventData(name='epoch',type='number'),armDelay=min(distanceBetween(self,eventSource)*0.01,1),state=1
+resetCustomTimer:true
+
+[hiddenAction_activate]
+autoTrigger:if memory.state==1 and self.customTimer>=memory.armDelay
+setUnitMemory:state=2,pulses=memory.pulses+1
+alsoTriggerAction:pulse
+
+[hiddenAction_pulse]
+takeResources:hp=0
+takeResources_discardCollected:true
+takeResources_includeUnitsWithinRange:20
+takeResources_includeUnitsWithinRange_team:enemy
+takeResources_excludeUnitsWithoutTags:hazard_target
+takeResources_maxUnits:1
+takeResources_searchOnly:true
+takeResources_triggerActionForEach:notifyTarget
+
+[hiddenAction_notifyTarget]
+sendMessageTo:thisActionTarget
+sendMessageWithTags:hazard_pulse
+sendMessageWithData:epoch=memory.armedEpoch
+
+[hiddenAction_hardCleanup]
+autoTrigger:if self.timeAlive>=3
+deleteSelf:true

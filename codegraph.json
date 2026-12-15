@@ -1,0 +1,3 @@
+{
+  "exclude": [".local/**", ".codegraph/**", ".git/**", ".rwmod/**", "**/.rwmod/**", "recipes/range-memory-aggregate/**", "recipes/scoped-resource-fold/**"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "rwmod-pattern-library",
+  "version": "0.5.1",
+  "private": true,
+  "description": "可直接安装到 rwmod-toolkit knowledge/extensions 的 RWMod 复杂配方库",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "release": "node scripts/release.mjs"
+  }
+}

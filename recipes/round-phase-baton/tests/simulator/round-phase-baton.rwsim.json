@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "name": "三阶段实体交棒",
+  "seed": 257,
+  "steps": [
+    { "type": "spawn", "unitType": "phase_probe", "teamId": 0, "x": 100, "y": 100, "alias": "normalProbe" },
+    { "type": "spawn", "unitType": "phase_init", "teamId": 0, "x": 110, "y": 100, "alias": "normalInit" },
+    { "type": "spawn", "unitType": "phase_probe", "teamId": 1, "x": 300, "y": 100, "alias": "timeoutProbe" },
+    { "type": "spawn", "unitType": "phase_init", "teamId": 1, "x": 310, "y": 100, "alias": "timeoutInit" },
+    { "type": "spawn", "unitType": "phase_probe", "teamId": 2, "x": 500, "y": 100, "alias": "raceProbe" },
+    { "type": "spawn", "unitType": "phase_init", "teamId": 2, "x": 510, "y": 100, "alias": "raceInit" },
+    { "type": "wait", "ticks": 2 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "normalProbe" }, "resourceName": "phase_request", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "raceProbe" }, "resourceName": "phase_request", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "raceInit" }, "actionName": "requestTimeout" } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_handoffs')==1" }, "deadlineTick": 120 },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "raceProbe" }, "expression": "self.resource(type='phase_handoffs')==1" }, "deadlineTick": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_normal_handoffs')==1 and self.resource(type='phase_timeout_handoffs')==0 and self.globalTeamTags(includes='phase_active')" }, "message": "正常请求只交棒一次并进入活动阶段" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "raceProbe" }, "expression": "self.resource(type='phase_handoffs')==1 and self.resource(type='phase_normal_handoffs')+self.resource(type='phase_timeout_handoffs')==1" }, "message": "同 Tick 正常与超时竞争只允许一个 transition" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "normalProbe" }, "resourceName": "phase_request", "operation": "set", "value": 2 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_handoffs')==2" }, "deadlineTick": 180 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_normal_handoffs')==2 and self.resource(type='phase_timeout_handoffs')==0 and self.globalTeamTags(includes='phase_settle')" }, "message": "第二阶段正常请求仍只推进一次" },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_completions')==1" }, "deadlineTick": 300 },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "timeoutProbe" }, "expression": "self.resource(type='phase_completions')==1" }, "deadlineTick": 420 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_normal_handoffs')==2 and self.resource(type='phase_timeout_handoffs')==1 and self.globalTeamTags(includes='phase_done')" }, "message": "第三阶段无请求时按单一超时出口完成" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "timeoutProbe" }, "expression": "self.resource(type='phase_normal_handoffs')==0 and self.resource(type='phase_timeout_handoffs')==3 and self.resource(type='phase_handoffs')==3 and self.globalTeamTags(includes='phase_done')" }, "message": "另一队三阶段全超时且状态隔离" },
+    { "type": "wait", "ticks": 60 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "normalProbe" }, "expression": "self.resource(type='phase_handoffs')==3 and self.resource(type='phase_completions')==1" }, "message": "完成后旧请求和超时队列不再复活阶段" }
+  ]
+}

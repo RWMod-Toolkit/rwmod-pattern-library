@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "name": "全局资源阈值状态机",
+  "seed": 151,
+  "steps": [
+    { "type": "spawn", "unitType": "threshold_host", "teamId": 0, "x": 100, "y": 100, "alias": "host" },
+    { "type": "spawn", "unitType": "threshold_host", "teamId": 0, "x": 120, "y": 100, "alias": "peer" },
+    { "type": "spawn", "unitType": "threshold_host", "teamId": 1, "x": 200, "y": 100, "alias": "otherTeam" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "host" }, "resourceName": "pressure", "operation": "set", "value": 2 } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.tags(includes='threshold_active') and memory.activations==1" }, "message": "本队全局资源达到阈值后进入激活状态且只进入一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "peer" }, "expression": "self.tags(includes='threshold_active') and memory.activations==1" }, "message": "同队单位读取同一全局资源状态" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherTeam" }, "expression": "not self.tags(includes='threshold_active') and memory.activations==0" }, "message": "不同队伍不受本队资源影响" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "host" }, "resourceName": "pressure", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "host" }, "actionName": "deactivateThreshold" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "peer" }, "actionName": "deactivateThreshold" } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "not self.tags(includes='threshold_active') and memory.deactivations==1" }, "message": "资源回落后清理阈值标签且只清理一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "peer" }, "expression": "not self.tags(includes='threshold_active') and memory.deactivations==1" }, "message": "同队单位同步清理阈值标签" }
+  ]
+}

@@ -1,0 +1,83 @@
+[core]
+dont_load:true
+mass:30
+maxHp:200
+price:0
+radius:8
+tags:token_scheduler
+defineUnitMemory:number epoch, number phase, number holderId, number attempt, number trace, number handoffs, number waiting, number completed, number failures, number starts
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[action_beginSequence]
+text:开始顺序令牌
+requireConditional:if memory.waiting<1 and memory.completed<1 and memory.phase==0
+setUnitMemory:epoch=memory.epoch+1,holderId=1,attempt=0,waiting=1,trace=0,handoffs=0,starts=memory.starts+1
+alsoTriggerAction:broadcastToken
+alsoQueueAction:retryToken
+
+[hiddenAction_broadcastToken]
+takeResources:hp=0
+takeResources_discardCollected:true
+takeResources_includeUnitsWithinRange:100
+takeResources_includeUnitsWithinRange_team:own
+takeResources_excludeUnitsWithoutTags:token_selector
+takeResources_maxUnits:4
+takeResources_searchOnly:true
+takeResources_triggerActionForEach:sendToken
+
+[hiddenAction_sendToken]
+sendMessageTo:thisActionTarget
+sendMessageWithTags:token_offer
+sendMessageWithData:epoch=memory.epoch,holderId=memory.holderId,attempt=memory.attempt
+
+[action_retryToken]
+buildSpeed:0.5s
+alsoTriggerAction:timeoutStep,retryStep
+
+[hiddenAction_retryStep]
+requireConditional:if memory.waiting==1 and memory.attempt<4
+setUnitMemory:attempt=memory.attempt+1
+alsoTriggerAction:broadcastToken
+alsoQueueAction:retryToken
+
+[hiddenAction_timeoutStep]
+requireConditional:if memory.waiting==1 and memory.attempt>=4
+setUnitMemory:waiting=0,failures=memory.failures+1
+
+[hiddenAction_acceptAck]
+autoTriggerOnEvent:newMessage(withTag='token_ack')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if memory.waiting==1 and eventData(name='epoch',type='number')==memory.epoch and eventData(name='holderId',type='number')==memory.holderId and eventSource.readUnitMemory('selectorId',type='number')==memory.holderId
+setUnitMemory:waiting=0
+alsoTriggerAction:commitHolder
+
+[hiddenAction_commitHolder]
+setUnitMemory:trace=memory.trace*10+memory.holderId,handoffs=memory.handoffs+1,phase=memory.phase+1
+alsoTriggerAction:advanceToThree,advanceToTwo,advanceToFour,finishSequence
+
+[hiddenAction_advanceToThree]
+requireConditional:if memory.phase==1
+setUnitMemory:holderId=3,epoch=memory.epoch+1,attempt=0,waiting=1
+alsoTriggerAction:broadcastToken
+
+[hiddenAction_advanceToTwo]
+requireConditional:if memory.phase==2
+setUnitMemory:holderId=2,epoch=memory.epoch+1,attempt=0,waiting=1
+alsoTriggerAction:broadcastToken
+
+[hiddenAction_advanceToFour]
+requireConditional:if memory.phase==3
+setUnitMemory:holderId=4,epoch=memory.epoch+1,attempt=0,waiting=1
+alsoTriggerAction:broadcastToken
+
+[hiddenAction_finishSequence]
+requireConditional:if memory.phase>=4
+setUnitMemory:completed=1,waiting=0

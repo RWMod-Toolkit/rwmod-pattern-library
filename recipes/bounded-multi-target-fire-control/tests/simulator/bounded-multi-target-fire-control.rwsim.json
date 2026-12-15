@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "name": "五乘五有界多目标火控",
+  "seed": 402,
+  "steps": [
+    { "type": "spawn", "unitType": "bounded_fire_controller", "teamId": 0, "x": 100, "y": 100, "alias": "controller0" },
+    { "type": "spawn", "unitType": "bounded_fire_controller", "teamId": 1, "x": 500, "y": 100, "alias": "controller1" },
+    { "type": "spawn", "unitType": "bounded_fire_target", "teamId": 1, "x": 140, "y": 100, "alias": "enemy1" },
+    { "type": "spawn", "unitType": "bounded_fire_target", "teamId": 1, "x": 160, "y": 100, "alias": "enemy2" },
+    { "type": "spawn", "unitType": "bounded_fire_target", "teamId": 0, "x": 460, "y": 100, "alias": "allyFor0" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller0" }, "memoryName": "candidates", "operation": "setElement", "index": 0, "value": { "alias": "enemy1" } } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller0" }, "memoryName": "candidates", "operation": "setElement", "index": 1, "value": { "alias": "enemy1" } } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller0" }, "memoryName": "candidates", "operation": "setElement", "index": 2, "value": { "alias": "enemy2" } } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller0" }, "memoryName": "candidates", "operation": "setElement", "index": 3, "value": { "alias": "allyFor0" } } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "controller0" }, "actionName": "match" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "controller0" }, "expression": "memory.matches==2 and memory.checks==20 and memory.target1==memory.candidates[0] and memory.target2==nullUnit and memory.target3==memory.candidates[2] and memory.target4==nullUnit" }, "message": "重复目标与同队目标不占用炮口，检查数不超过 25" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller1" }, "memoryName": "candidates", "operation": "setElement", "index": 0, "value": { "alias": "allyFor0" } } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "controller1" }, "actionName": "match" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "controller1" }, "expression": "memory.matches==1 and memory.target1==memory.candidates[0]" }, "message": "另一队控制器拥有隔离的目标表" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "enemy1" }] } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "controller0" }, "actionName": "cleanup" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "controller0" }, "expression": "memory.target1==nullUnit and memory.target3!=nullUnit" }, "message": "死亡目标清除而有效目标保留" }
+  ]
+}

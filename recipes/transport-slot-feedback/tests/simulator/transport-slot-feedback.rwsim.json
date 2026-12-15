@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "name": "运输槽位成本回传与空舱归零",
+  "seed": 211,
+  "steps": [
+    { "type": "spawn", "unitType": "slot_feedback_host", "teamId": 0, "x": 100, "y": 100, "alias": "balancedHost" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "balancedHost" }, "actionName": "loadBalanced" } },
+    { "type": "wait", "ticks": 4 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "balancedHost" }, "expression": "self.transportingCount==2 and memory.usedSlots==4 and memory.acceptedReports==2 and memory.rejectedReports==0 and memory.ejections==0" }, "message": "两个不同槽位成本的载荷只各计费一次并聚合为四" },
+    { "type": "spawn", "unitType": "slot_feedback_decoy", "teamId": 0, "x": 110, "y": 100, "alias": "decoy" },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "balancedHost" }, "expression": "memory.usedSlots==4 and memory.acceptedReports==2 and memory.rejectedReports==1" }, "message": "错误消息 Tag 被隔离且不改变占用" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "balancedHost" }, "actionName": "unloadAll" } },
+    { "type": "wait", "ticks": 4 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "balancedHost" }, "expression": "self.transportingCount==0 and memory.usedSlots==0 and memory.acceptedReports==4 and memory.clears==1" }, "message": "两个卸载回报反向扣减，最后一个载荷离开后空舱归零" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "balancedHost" }, "actionName": "unloadAll" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "balancedHost" }, "expression": "memory.usedSlots==0 and memory.clears==1" }, "message": "重复清空空舱不会产生负数或重复清理" },
+    { "type": "spawn", "unitType": "slot_feedback_host", "teamId": 0, "x": 300, "y": 100, "alias": "overflowHost" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "overflowHost" }, "actionName": "loadOversize" } },
+    { "type": "wait", "ticks": 12 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "overflowHost" }, "expression": "self.transportingCount==0 and memory.usedSlots==0 and memory.acceptedReports==2 and memory.ejections==1 and memory.clears==1" }, "message": "单个超限载荷只弹出一次并完成反向扣减与清理" }
+  ]
+}

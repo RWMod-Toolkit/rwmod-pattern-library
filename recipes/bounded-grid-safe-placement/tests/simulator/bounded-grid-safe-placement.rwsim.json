@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "name": "自适应首击安全与无放回网格选位",
+  "seed": 419,
+  "steps": [
+    { "type": "spawn", "unitType": "bounded_grid_placer", "teamId": 0, "x": 100, "y": 100, "alias": "placer" },
+    { "type": "wait", "ticks": 2 },
+
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "boardCells", "operation": "set", "value": 25 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "boardWidth", "operation": "set", "value": 5 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "mineCount", "operation": "set", "value": 10 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "firstCell", "operation": "set", "value": 13 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "requested", "operation": "set", "value": 1 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.generations==1 and memory.completed==1" }, "deadlineTick": 80 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.safePolicy==9 and memory.safeReserved==9 and memory.initialAvailable==16 and memory.candidateChecks==25 and memory.picks==10 and memory.activeCount==6 and memory.mineCells.length==10 and memory.safeViolations==0 and memory.invariantFailures==0" }, "message": "空位多于八格时，中央首击保留完整九宫格并无放回选出十格" },
+
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "mineCount", "operation": "set", "value": 24 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "requested", "operation": "set", "value": 1 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.generations==2 and memory.completed==1" }, "deadlineTick": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.safePolicy==1 and memory.safeReserved==1 and memory.initialAvailable==24 and memory.candidateChecks==25 and memory.picks==24 and memory.activeCount==0 and memory.mineCells.length==24 and memory.safeViolations==0 and memory.invariantFailures==0" }, "message": "只剩一个空位时退化为首击本格安全，二十四个候选恰好各选一次" },
+
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "mineCount", "operation": "set", "value": 10 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "firstCell", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "requested", "operation": "set", "value": 1 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.generations==3 and memory.completed==1" }, "deadlineTick": 160 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.safePolicy==9 and memory.safeReserved==4 and memory.initialAvailable==21 and memory.activeCount==11 and memory.mineCells.length==10 and memory.safeViolations==0 and memory.invariantFailures==0" }, "message": "角落首击把九宫格裁剪到四个有效格，不产生越界候选" },
+
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "mineCount", "operation": "set", "value": 25 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "requested", "operation": "set", "value": 1 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.rejected==1" }, "deadlineTick": 180 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.generations==3 and memory.completed==1 and memory.mineCells.length==10" }, "message": "雷数等于格数时拒绝请求，不产生半成品代次" },
+
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "mineCount", "operation": "set", "value": 10 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "boardWidth", "operation": "set", "value": 6 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "placer" }, "memoryName": "requested", "operation": "set", "value": 1 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.rejected==2" }, "deadlineTick": 200 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "placer" }, "expression": "memory.generations==3 and memory.invariantFailures==0" }, "message": "不能整除为矩形行列的输入被边界门拒绝" }
+  ]
+}

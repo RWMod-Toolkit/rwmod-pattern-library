@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "name": "有限命中单位接力链",
+  "seed": 181,
+  "steps": [
+    { "type": "spawn", "unitType": "impact_launcher", "teamId": 0, "x": 100, "y": 100, "alias": "launcher" },
+    { "type": "spawn", "unitType": "impact_target", "teamId": 1, "x": 180, "y": 100, "alias": "target" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "launcher" }, "resourceName": "shot", "operation": "set", "value": 1 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "launcher" }], "targetUnitId": { "alias": "target" } } },
+    { "type": "wait", "ticks": 20 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "target" }, "expression": "self.hp==96" }, "message": "根命中与三个枚举阶段各结算一次伤害" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "launcher" }, "expression": "numberOfUnitsInTeam(withTag='impact_stage')==0" }, "message": "三个瞬时阶段完成后全部清理，末节点没有后继" },
+    { "type": "spawn", "unitType": "impact_target", "teamId": 1, "x": 180, "y": 120, "alias": "secondTarget" },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "launcher" }], "targetUnitId": { "alias": "secondTarget" } } },
+    { "type": "wait", "ticks": 10 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "secondTarget" }, "expression": "self.hp==100" }, "message": "单发资源耗尽后不会启动第二条链" }
+  ]
+}

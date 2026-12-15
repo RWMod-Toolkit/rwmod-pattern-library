@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "name": "控制源换队与复位",
+  "seed": 89,
+  "steps": [
+    { "type": "spawn", "unitType": "controlled_unit", "teamId": 0, "x": 100, "y": 100, "alias": "unit" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "unit" }, "actionName": "takeControl" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "unit" }, "expression": "self.teamId==1 and memory.controlled==true" }, "message": "单位已切换到控制方" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "unit" }, "actionName": "releaseControl" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "unit" }, "expression": "self.teamId==0 and memory.controlled==false" }, "message": "控制解除后恢复原队伍" }
+  ]
+}

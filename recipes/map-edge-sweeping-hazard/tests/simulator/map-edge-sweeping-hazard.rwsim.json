@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "1.0",
+  "name": "地图边界回收的周期危险带",
+  "seed": 281,
+  "steps": [
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_hazard",
+      "teamId": 0,
+      "x": 1100,
+      "y": 10000,
+      "direction": 0,
+      "alias": "north"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_hazard",
+      "teamId": 0,
+      "x": 1100,
+      "y": -1000,
+      "direction": 180,
+      "alias": "south"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_hazard",
+      "teamId": 0,
+      "x": 10000,
+      "y": 1100,
+      "direction": 90,
+      "alias": "east"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_hazard",
+      "teamId": 0,
+      "x": -1000,
+      "y": 1100,
+      "direction": -90,
+      "alias": "west"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_hazard",
+      "teamId": 0,
+      "x": 1100,
+      "y": 1100,
+      "direction": 0,
+      "alias": "center"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_target",
+      "teamId": 1,
+      "x": 1100,
+      "y": 1110,
+      "alias": "targetA"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_target",
+      "teamId": 1,
+      "x": 1110,
+      "y": 1100,
+      "alias": "targetB"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_target",
+      "teamId": 1,
+      "x": 1090,
+      "y": 1100,
+      "alias": "targetC"
+    },
+    {
+      "type": "spawn",
+      "unitType": "map_sweep_target",
+      "teamId": 1,
+      "x": 1100,
+      "y": 1090,
+      "alias": "targetD"
+    },
+    {
+      "type": "wait",
+      "ticks": 1
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "center"
+        },
+        "memoryName": "holdPosition",
+        "operation": "set",
+        "value": 1
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "north"
+        },
+        "actionName": "startSweep"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "south"
+        },
+        "actionName": "startSweep"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "east"
+        },
+        "actionName": "startSweep"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "west"
+        },
+        "actionName": "startSweep"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "center"
+        },
+        "actionName": "startSweep"
+      }
+    },
+    {
+      "type": "wait",
+      "ticks": 3
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "center"
+        },
+        "expression": "memory.rounds==1 and memory.callbacks==3"
+      },
+      "message": "首轮最多回调三个目标且上界可达到"
+    },
+    {
+      "type": "wait",
+      "ticks": 57
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "targetA"
+        },
+        "expression": "numberOfUnitsInEnemyTeam(withTag='map_sweep_hazard')==1"
+      },
+      "message": "四向边缘实例先由地图边界回收，仅中心实例存活"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "center"
+        },
+        "expression": "memory.rounds<=3 and memory.callbacks<=9"
+      },
+      "message": "半秒周期与每轮三目标共同给出线性上界"
+    },
+    {
+      "type": "wait",
+      "ticks": 260
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "targetA"
+        },
+        "expression": "numberOfUnitsInEnemyTeam(withTag='map_sweep_hazard')==0"
+      },
+      "message": "中心实例也在五秒硬寿命后清理"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "compare",
+        "left": {
+          "kind": "aggregate",
+          "path": "/projectiles",
+          "operation": "count"
+        },
+        "operator": "eq",
+        "right": {
+          "kind": "literal",
+          "value": 0
+        }
+      },
+      "message": "移动危险带不依赖 Projectile 循环"
+    }
+  ]
+}

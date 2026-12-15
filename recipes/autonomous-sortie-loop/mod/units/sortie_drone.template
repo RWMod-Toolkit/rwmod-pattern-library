@@ -1,0 +1,46 @@
+[core]
+dont_load:true
+mass:20
+maxHp:60
+price:0
+radius:6
+tags:sortie_drone
+defineUnitMemory:boolean returning
+energyMax:3
+energyRegen:0
+energyNeedsToRechargeToFull:true
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:AIR
+moveSpeed:1.4
+
+[attack]
+canAttack:false
+
+[hiddenAction_autoReturn]
+autoTrigger:if self.energy(empty=true) and not memory.returning
+
+setUnitMemory:returning=true
+sendMessageTo:nearestUnit(withinRange=160,withTag='sortie_carrier',relation='ally')
+sendMessageWithTags:sortie_return
+clearAllWaypoints:true
+addWaypoint_type:loadInto
+addWaypoint_target_nearestUnit_tagged:sortie_carrier
+addWaypoint_target_nearestUnit_team:own
+[hiddenAction_charge]
+autoTrigger:if self.hasParent() and self.energy(lessThan=3)
+addEnergy:1
+setUnitMemory:returning=false
+
+[action_returnToCarrier]
+text:返航补给
+setUnitMemory:returning=true
+sendMessageTo:nearestUnit(withinRange=160,withTag='sortie_carrier',relation='ally')
+sendMessageWithTags:sortie_return
+addWaypoint_type:loadInto
+addWaypoint_target_nearestUnit_tagged:sortie_carrier
+clearAllWaypoints:true
+addWaypoint_target_nearestUnit_team:own

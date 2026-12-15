@@ -1,0 +1,36 @@
+[core]
+dont_load:true
+mass:40
+maxHp:100
+price:0
+radius:8
+tags:plague_host
+defineUnitMemory:number infections
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[resource_plague]
+hidden:false
+
+[hiddenAction_clampPlague]
+autoTrigger:if self.resource(type='plague',greaterThan=2)
+resourceAmount:plague
+resourceAmount_setValue:2
+
+[hiddenAction_enterInfected]
+autoTrigger:if self.resource(type='plague',greaterThan=1) and not self.tags(includes='infected')
+temporarilyAddTags:infected
+setUnitMemory:infections=memory.infections+1
+
+[hiddenAction_spawnLarva]
+autoTriggerOnEvent:destroyed
+requireConditional:if self.resource(type='plague',greaterThan=1)
+spawnUnits:plague_larva
+

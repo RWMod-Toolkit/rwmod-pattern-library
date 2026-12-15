@@ -1,0 +1,10 @@
+[attachment_speed]
+x:0
+y:12
+onCreateSpawnUnitOf:spider_speed_module
+addTransportedUnits:true
+redirectDamageToParent:true
+setDrawLayerOnTop:true
+
+[effect_speed_module]
+priority:low

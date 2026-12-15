@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0",
+  "name": "协作倒地救援与后备复活",
+  "seed": 241,
+  "steps": [
+    { "type": "spawn", "unitType": "revive_anchor", "teamId": 0, "x": 300, "y": 100, "alias": "anchor" },
+    { "type": "spawn", "unitType": "downed_alpha", "teamId": 0, "x": 100, "y": 100, "alias": "alphaDowned" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 0, "x": 120, "y": 100, "alias": "reviverA" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 0, "x": 130, "y": 100, "alias": "reviverB" },
+    { "type": "wait", "ticks": 1 },
+    {
+      "type": "repeat",
+      "count": 9,
+      "maxIterations": 9,
+      "steps": [{ "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "alphaDowned" }, "actionName": "rescueFast" } }]
+    },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "alphaDowned" }, "expression": "self.resource(type='revive_progress')==0.9" }, "message": "两名救援者九次封顶更新仍未完成" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "alphaDowned" }, "actionName": "rescueFast" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "anchor" }, "expression": "numberOfUnitsInTeam(withTag='revived_alpha')==1 and self.resource(type='cooperative_revives')==1" }, "message": "两名救援者十次更新充分恢复甲职业且只提交一次" },
+    { "type": "spawn", "unitType": "downed_beta", "teamId": 0, "x": 100, "y": 140, "alias": "betaDowned" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "reviverB" }] } },
+    {
+      "type": "repeat",
+      "count": 19,
+      "maxIterations": 19,
+      "steps": [{ "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "betaDowned" }, "actionName": "rescueSlow" } }]
+    },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "betaDowned" }, "expression": "self.resource(type='revive_progress')==0.95" }, "message": "单名救援者十九次更新仍未完成" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "betaDowned" }, "actionName": "rescueSlow" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "anchor" }, "expression": "numberOfUnitsInTeam(withTag='revived_beta')==1 and self.resource(type='cooperative_revives')==2" }, "message": "单名救援者二十次更新充分恢复乙职业" },
+    { "type": "spawn", "unitType": "downed_alpha", "teamId": 0, "x": 100, "y": 300, "alias": "returnDowned" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 0, "x": 120, "y": 300, "alias": "returnReviverA" },
+    {
+      "type": "repeat",
+      "count": 4,
+      "maxIterations": 4,
+      "steps": [{ "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "returnDowned" }, "actionName": "rescueSlow" } }]
+    },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "returnDowned" }, "expression": "self.resource(type='revive_progress')==0.2" }, "message": "救援者在场时进度推进到 0.2" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "returnReviverA" }] } },
+    {
+      "type": "repeat",
+      "count": 5,
+      "maxIterations": 5,
+      "steps": [{ "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "returnDowned" }, "actionName": "decay" } }]
+    },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "returnDowned" }, "expression": "self.resource(type='revive_progress')==0.1" }, "message": "救援者离开后五次衰减到 0.1" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 0, "x": 120, "y": 300, "alias": "returnReviverB" },
+    { "type": "wait", "ticks": 1 },
+    {
+      "type": "repeat",
+      "count": 19,
+      "maxIterations": 19,
+      "steps": [{ "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "returnDowned" }, "actionName": "rescueSlow" } }]
+    },
+    { "type": "wait", "ticks": 15 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "anchor" }, "expression": "numberOfUnitsInTeam(withTag='revived_alpha')==2 and self.resource(type='cooperative_revives')==3" }, "message": "救援者返回后从衰减值继续推进且只提交一次" },
+    { "type": "spawn", "unitType": "downed_alpha", "teamId": 0, "x": 100, "y": 220, "alias": "decayDowned" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 1, "x": 110, "y": 220, "alias": "enemyReviver" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "decayDowned" }, "resourceName": "revive_progress", "operation": "set", "value": 0.2 } },
+    {
+      "type": "repeat",
+      "count": 10,
+      "maxIterations": 10,
+      "steps": [{ "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "decayDowned" }, "actionName": "decay" } }]
+    },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "decayDowned" }, "expression": "self.resource(type='revive_progress')==0" }, "message": "敌方救援者不贡献进度，无人时十次衰减钳制到零" },
+    { "type": "spawn", "unitType": "revive_anchor", "teamId": 1, "x": 300, "y": 300, "alias": "otherAnchor" },
+    { "type": "spawn", "unitType": "downed_beta", "teamId": 1, "x": 100, "y": 300, "alias": "fallbackDowned" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "enemyReviver" }] } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "otherAnchor" }, "resourceName": "revive_tokens", "operation": "set", "value": 1 } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherAnchor" }, "expression": "self.resource(type='revive_tokens')==0 and self.resource(type='fallback_revives')==1 and numberOfUnitsInTeam(withTag='revived_beta',withinRange=20)==1" }, "message": "全队无人时只消费一个后备令牌并在复活点恢复乙职业" },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherAnchor" }, "expression": "self.resource(type='fallback_revives')==1 and numberOfUnitsInTeam(withTag='revived_beta')==1" }, "message": "后备分支重复 Tick 不会重复扣令牌或复制结果" },
+    { "type": "spawn", "unitType": "downed_alpha", "teamId": 2, "x": 500, "y": 100, "alias": "autoDowned" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 2, "x": 520, "y": 100, "alias": "autoReviverA" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 2, "x": 530, "y": 100, "alias": "autoReviverB" },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "autoDowned" }, "expression": "self.tags(includes='revived_alpha')" }, "deadlineTick": 240 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "autoDowned" }, "expression": "self.tags(includes='revived_alpha') and numberOfUnitsInTeam(withTag='revived_alpha')==1" }, "message": "两个同队救援者完全依靠自动触发完成一次职业恢复" },
+    { "type": "spawn", "unitType": "downed_beta", "teamId": 3, "x": 500, "y": 300, "alias": "enemyOnlyDowned" },
+    { "type": "spawn", "unitType": "reviver", "teamId": 4, "x": 520, "y": 300, "alias": "enemyOnlyReviver" },
+    { "type": "wait", "ticks": 40 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "enemyOnlyDowned" }, "expression": "self.tags(includes='downed') and self.resource(type='revive_progress')==0" }, "message": "只有近距离敌方救援者时多个自动周期仍不产生进度" }
+  ]
+}

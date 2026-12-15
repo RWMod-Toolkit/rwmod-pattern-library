@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "name": "三位操作数 Action 键盘状态机",
+  "seed": 403,
+  "steps": [
+    { "type": "spawn", "unitType": "action_keypad_state_machine", "teamId": 0, "x": 100, "y": 100, "alias": "keypad" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit1" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit2" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "plus" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit3" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "equals" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "keypad" }, "expression": "memory.result==15 and memory.error==0" }, "message": "加法路径正确" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "memoryStore" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "clear" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "memoryRecall" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "keypad" }, "expression": "memory.left==15 and memory.memoryRegister==15" }, "message": "Memory 存取状态保留" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "clear" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit1" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit2" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit3" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "keypad" }, "expression": "memory.left==123 and memory.leftDigits==3 and not ((memory.operator=='' and memory.leftDigits<3) or (memory.operator!='' and memory.rightDigits<3))" }, "message": "第四位输入被三位动作门禁拒绝" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "divide" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "digit0" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "equals" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "keypad" }, "expression": "memory.result==0 and memory.error==1" }, "message": "除零进入显式错误状态" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "keypad" }, "actionName": "clear" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "keypad" }, "expression": "memory.left==0 and memory.right==0 and memory.result==0 and memory.operator=='' and memory.error==0" }, "message": "清空恢复初始状态" }
+  ]
+}

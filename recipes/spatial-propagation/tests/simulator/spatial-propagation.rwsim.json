@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "name": "空间传播与状态贴花",
+  "seed": 83,
+  "steps": [
+    { "type": "spawn", "unitType": "spread_source", "teamId": 0, "x": 100, "y": 100, "alias": "source" },
+    { "type": "spawn", "unitType": "spread_tile", "teamId": 0, "x": 120, "y": 100, "alias": "tile1" },
+    { "type": "spawn", "unitType": "spread_tile", "teamId": 0, "x": 145, "y": 100, "alias": "tile2" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "source" }, "actionName": "spread" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tile1" }, "expression": "memory.stage==1 and memory.spreadCount==1" }, "message": "首个邻域节点接收一次传播并退出待传播集合" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tile2" }, "expression": "memory.stage==1 and memory.spreadCount==1" }, "message": "消息已从首节点继续传播到下一邻域节点" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "source" }, "actionName": "spread" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tile1" }, "expression": "memory.spreadCount==1" }, "message": "重复传播不会重复结算" }
+  ]
+}

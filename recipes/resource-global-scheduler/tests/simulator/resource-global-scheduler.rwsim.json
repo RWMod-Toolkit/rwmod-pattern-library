@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "name": "全局资源换算与队伍标签同步",
+  "seed": 107,
+  "steps": [
+    { "type": "spawn", "unitType": "resource_scheduler", "teamId": 0, "x": 930, "y": 400, "alias": "scheduler" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "cycle_tick", "operation": "set", "value": 5 } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource.cycle_tick==5" }, "message": "基础周期资源已注入" },
+    { "type": "wait", "ticks": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource.cycle_tick==0 and self.resource.cycle_block==1" }, "message": "五个基础周期换算成一个聚合周期" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.globalTeamTags(includes='cycle_ready')" }, "message": "换算结果同步到队伍标签" }
+  ]
+}

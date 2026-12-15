@@ -1,0 +1,17 @@
+[core]
+dont_load:true
+mass:80
+maxHp:100
+price:0
+radius:8
+tags:landed_result
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:0.5
+
+[attack]
+canAttack:false

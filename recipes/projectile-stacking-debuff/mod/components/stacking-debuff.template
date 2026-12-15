@@ -1,0 +1,19 @@
+[resource_heat_stack]
+hidden:false
+
+[hiddenAction_receiveStack]
+autoTriggerOnEvent:tookDamage(withTag='heat_mark')
+setResourcesWithLogic:heat_stack=min(3,self.resource.heat_stack+1)
+
+[hiddenAction_stackDamage]
+autoTriggerOnEvent:tookDamage
+requireConditional:if self.resource.heat_stack>0
+addResourcesWithLogic:hp=-5*self.resource.heat_stack
+
+[hiddenAction_decayStack]
+autoTrigger:if self.resource.heat_stack>0 and self.customTimer(laterThanSeconds=10)
+addResources:heat_stack=-1
+resetCustomTimer:true
+
+[hiddenAction_coolStack]
+setResourcesWithLogic:heat_stack=max(0,self.resource.heat_stack-1)

@@ -1,0 +1,30 @@
+[action_upgradeAlpha]
+text:升级甲
+isVisible:if not memory.alphaDone and self.resource.panel_token>0
+price:panel_token=1
+setUnitMemory:alphaDone=true
+temporarilyAddTags:panel_alpha
+
+[action_upgradeBeta]
+text:升级乙
+isVisible:if not memory.betaDone and self.resource.panel_token>1
+price:panel_token=2
+setUnitMemory:betaDone=true
+temporarilyAddTags:panel_beta
+
+[action_upgradeGamma]
+text:升级丙
+isVisible:if not memory.gammaDone and self.resource.power>0
+price:power=1
+setUnitMemory:gammaDone=true
+temporarilyAddTags:panel_gamma
+
+[action_upgradeDelta]
+text:升级丁
+isVisible:if not memory.deltaDone and self.resource.power>1
+price:power=2
+setUnitMemory:deltaDone=true
+temporarilyAddTags:panel_delta
+
+[effect_panel_upgrade]
+priority:low

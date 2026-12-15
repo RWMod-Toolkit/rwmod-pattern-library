@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "name": "团队数量升级、单令牌研究与资源分支科技树",
+  "seed": 131,
+  "steps": [
+    { "type": "spawn", "unitType": "tech_hub_t1", "teamId": 0, "x": 100, "y": 100, "alias": "hub" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.tags(includes='tech_tier1')" }, "message": "研究中心从一级开始" },
+    { "type": "spawn", "unitType": "tech_node", "teamId": 0, "x": 130, "y": 100, "alias": "node" },
+    { "type": "wait", "ticks": 10 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.tags(includes='tech_tier2')" }, "message": "团队节点数量触发二级转换" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.energy==1" }, "message": "二级研究中心只有一个不可再生的研究令牌" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "hub" }, "resourceName": "research", "operation": "set", "value": 2 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "hub" }, "actionName": "researchAlpha" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.resource.branch_alpha==1 and self.resource.branch_beta==0 and self.energy==1" }, "message": "只推进选中的科技分支并在完成时归还研究令牌" },
+    { "type": "spawn", "unitType": "tech_hub_t2", "teamId": 1, "x": 200, "y": 100, "alias": "otherHub" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherHub" }, "expression": "self.resource.branch_alpha==0 and self.resource.branch_beta==0" }, "message": "科技资源按队伍隔离" }
+  ]
+}

@@ -1,0 +1,68 @@
+[global_resource_phase_request]
+hidden:false
+[global_resource_phase_handoffs]
+hidden:false
+[global_resource_phase_normal_handoffs]
+hidden:false
+[global_resource_phase_timeout_handoffs]
+hidden:false
+[global_resource_phase_completions]
+hidden:false
+
+[core]
+dont_load:true
+mass:20
+maxHp:80
+price:0
+radius:7
+tags:phase_active
+defineUnitMemory:number transitioning, number finalized
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_created]
+autoTriggerOnEvent:created
+addGlobalTeamTags:phase_active
+alsoQueueAction:timeout
+
+[action_timeout]
+isVisible:false
+buildSpeed:1s
+alsoTriggerAction:requestTimeout
+
+[hiddenAction_requestNormal]
+autoTrigger:if self.resource(type='phase_request')==2 and memory.transitioning==0
+requireConditional:if self.resource(type='phase_request')==2 and memory.transitioning==0
+alsoTriggerAction:commitNormal
+
+[hiddenAction_requestTimeout]
+requireConditional:if memory.transitioning==0
+alsoTriggerAction:commitTimeout
+
+[hiddenAction_commitNormal]
+requireConditional:if memory.transitioning==0
+setUnitMemory:transitioning=1
+addResources:phase_handoffs=1,phase_normal_handoffs=1
+setResourcesWithLogic:phase_request=0
+
+[hiddenAction_commitTimeout]
+requireConditional:if memory.transitioning==0
+setUnitMemory:transitioning=1
+addResources:phase_handoffs=1,phase_timeout_handoffs=1
+setResourcesWithLogic:phase_request=0
+
+[hiddenAction_finalize]
+autoTrigger:if memory.transitioning==1 and memory.finalized==0
+requireConditional:if memory.transitioning==1 and memory.finalized==0
+setUnitMemory:finalized=1
+removeGlobalTeamTags:phase_active
+addGlobalTeamTags:phase_settle
+spawnUnits:phase_settle
+deleteSelf:true

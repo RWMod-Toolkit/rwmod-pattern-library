@@ -1,0 +1,24 @@
+[core]
+dont_load:true
+mass:80
+maxHp:100
+price:0
+radius:9
+tags:ritual_gamma
+defineUnitMemory:boolean relaySeen
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_closeLoop]
+autoTriggerOnEvent:newMessage(withTag='ritual_forward')
+requireConditional:if not memory.relaySeen
+setUnitMemory:relaySeen=true
+sendMessageTo:nearestUnit(withinRange=80,withTag='ritual_alpha',relation='ally')
+sendMessageWithTags:ritual_ack

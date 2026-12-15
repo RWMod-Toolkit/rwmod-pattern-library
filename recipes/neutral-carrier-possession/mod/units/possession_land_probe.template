@@ -1,0 +1,32 @@
+[core]
+dont_load:true
+mass:20
+maxHp:100
+price:0
+radius:5
+tags:possession_land_probe,possessable
+autoTriggerCooldownTime:0.1s
+defineUnitMemory:number enterRequested, number attempts
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:2
+
+[attack]
+canAttack:false
+
+[action_enter]
+text:用错误移动类型请求附身
+setUnitMemory:enterRequested=1
+
+[hiddenAction_tryEnter]
+autoTrigger:if memory.enterRequested>0 and nearestUnit(withinRange=80,withTag='neutral_possession_carrier')!=nullUnit and nearestUnit(withinRange=80,withTag='neutral_possession_carrier').parent.teamId==self.teamId
+requireConditional:if memory.enterRequested>0 and nearestUnit(withinRange=80,withTag='neutral_possession_carrier')!=nullUnit and nearestUnit(withinRange=80,withTag='neutral_possession_carrier').parent.teamId==self.teamId
+setUnitMemory:enterRequested=0,attempts=memory.attempts+1
+clearAllWaypoints:true
+addWaypoint_type:loadInto
+addWaypoint_target_mapMustBeReachable:false
+addWaypoint_target_fromReference:nearestUnit(withinRange=80,withTag='neutral_possession_carrier')

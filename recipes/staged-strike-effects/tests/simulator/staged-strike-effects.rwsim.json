@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "name": "分档打击动画效果链",
+  "seed": 109,
+  "steps": [
+    { "type": "spawn", "unitType": "strike_platform", "teamId": 0, "x": 140, "y": 100, "alias": "idlePlatform" },
+    { "type": "spawn", "unitType": "strike_platform", "teamId": 0, "x": 100, "y": 100, "alias": "platform" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "idlePlatform" }, "expression": "memory.lastStage==0" }, "message": "未触发行动的平台不进入打击动画状态" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "platform" }, "resourceName": "strike_charge", "operation": "set", "value": 6 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "platform" }, "actionName": "mediumStrike" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "platform" }, "expression": "memory.lastStage==2 and self.resource.strike_charge==6" }, "message": "调试触发只选择中档链且不结算行动价格" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "platform" }, "resourceName": "strike_charge", "operation": "set", "value": 4 } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "platform" }, "expression": "self.resource.strike_charge==4" }, "message": "资源 mutation 独立设置中档结算后的库存" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "platform" }, "actionName": "heavyStrike" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "platform" }, "expression": "memory.lastStage==3 and self.resource.strike_charge==4" }, "message": "调试触发切换到高档链且库存保持不变" },
+    { "type": "waitUntil", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "gt", "right": { "kind": "literal", "value": 0 } }, "deadlineTick": 120 },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "lte", "right": { "kind": "literal", "value": 3 } }, "message": "根投射物与两个无后继叶节点的同时存量不超过三" },
+    { "type": "wait", "ticks": 140 },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "eq", "right": { "kind": "literal", "value": 0 } }, "message": "根与叶投射物生命周期结束后全部清理" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "platform" }, "resourceName": "strike_charge", "operation": "set", "value": 1 } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "platform" }, "expression": "self.resource.strike_charge==1" }, "message": "资源 mutation 独立设置高档结算后的库存" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "platform" }, "actionName": "beamSequence" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "platform" }, "expression": "memory.lastStage==4" }, "message": "延迟 Beam 序列走独立第四档入口" },
+    { "type": "waitUntil", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "gt", "right": { "kind": "literal", "value": 0 } }, "deadlineTick": 240 },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "lte", "right": { "kind": "literal", "value": 5 } }, "message": "一个根与四个无后继延迟兄弟给出五 Projectile 紧上界" },
+    { "type": "wait", "ticks": 80 },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "eq", "right": { "kind": "literal", "value": 0 } }, "message": "最大延迟十六加寿命五之后所有 Beam 都会清理" }
+  ]
+}

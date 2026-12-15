@@ -1,0 +1,22 @@
+name: 配方目录与打包校验
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 本地生成并核对配方与场景
+        run: |
+          npm run release
+          cd release
+          sha256sum --check SHA256SUMS.txt

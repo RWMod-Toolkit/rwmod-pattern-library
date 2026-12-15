@@ -1,0 +1,6 @@
+[attachment_weapon]
+x:0
+y:-12
+onCreateSpawnUnitOf:spider_weapon_module
+addTransportedUnits:true
+redirectDamageToParent:true

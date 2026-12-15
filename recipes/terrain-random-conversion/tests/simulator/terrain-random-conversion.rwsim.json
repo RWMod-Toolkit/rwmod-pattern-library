@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "name": "地形门控随机转换",
+  "seed": 83,
+  "steps": [
+    { "type": "spawn", "unitType": "landing_capsule", "teamId": 0, "x": 930, "y": 400, "alias": "capsule" },
+    { "type": "wait", "ticks": 90 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "capsule" }, "expression": "self.tags(includes='landed_alpha') or self.tags(includes='landed_beta') or self.tags(includes='landed_gamma')" }, "message": "陆地落点按固定种子转换为一个结果" }
+  ]
+}

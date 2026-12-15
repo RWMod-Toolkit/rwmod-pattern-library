@@ -1,0 +1,50 @@
+[core]
+dont_load:true
+mass:12
+maxHp:40
+price:0
+radius:5
+tags:ordered_slot_payload
+defineUnitMemory:unit allocator, number request, number requested, number requestId, number slotId, number grants, number denials, number orphaned
+autoTriggerCooldownTime:0.2s
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_requestSlot]
+autoTrigger:if memory.request==1 and memory.requested==0 and nearestUnit(withinRange=160,withTag='ordered_slot_allocator',relation='ally')!=nullUnit
+requireConditional:if memory.request==1 and memory.requested==0 and nearestUnit(withinRange=160,withTag='ordered_slot_allocator',relation='ally')!=nullUnit
+setUnitMemory:allocator=nearestUnit(withinRange=160,withTag='ordered_slot_allocator',relation='ally'),requested=1,request=0,requestId=memory.requestId+1
+sendMessageTo:nearestUnit(withinRange=160,withTag='ordered_slot_allocator',relation='ally')
+sendMessageWithTags:slot_request
+sendMessageWithData:requestId=memory.requestId+1
+
+[hiddenAction_grant]
+autoTriggerOnEvent:newMessage(withTag='slot_grant')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource==memory.allocator and eventData(name='slotId',type='number')>0
+setUnitMemory:slotId=eventData(name='slotId',type='number'),grants=memory.grants+1
+
+[hiddenAction_deny]
+autoTriggerOnEvent:newMessage(withTag='slot_deny')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource==memory.allocator
+setUnitMemory:denials=memory.denials+1
+
+[hiddenAction_release]
+autoTriggerOnEvent:destroyed
+requireConditional:if memory.slotId>0 and memory.allocator!=nullUnit
+sendMessageTo:memory.allocator
+sendMessageWithTags:slot_release
+sendMessageWithData:slotId=memory.slotId
+
+[hiddenAction_orphan]
+autoTrigger:if memory.slotId>0 and (memory.allocator==nullUnit or memory.allocator.hp<=0)
+requireConditional:if memory.slotId>0 and (memory.allocator==nullUnit or memory.allocator.hp<=0)
+setUnitMemory:slotId=0,allocator=nullUnit,orphaned=memory.orphaned+1

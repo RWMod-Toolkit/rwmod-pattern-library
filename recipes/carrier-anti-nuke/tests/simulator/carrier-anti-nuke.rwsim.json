@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "name": "航母分层反核附件库存",
+  "seed": 61,
+  "variables": {
+    "carrierSpawn": { "type": "json", "value": null },
+    "firstLaunch": { "type": "json", "value": null },
+    "secondLaunch": { "type": "json", "value": null }
+  },
+  "steps": [
+    { "type": "spawn", "unitType": "carrier_core", "teamId": 1, "x": 140, "y": 140, "alias": "carrier", "bind": "carrierSpawn" },
+    { "type": "spawn", "unitType": "anti_nuke_mount", "teamId": 0, "x": 180, "y": 140, "alias": "mount" },
+    { "type": "spawn", "unitType": "nuke_probe", "teamId": 1, "x": 300, "y": 140, "alias": "probe" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "mount" }, "resourceName": "anti_nuke_charge", "operation": "set", "value": 3 } },
+    { "type": "mutation", "bind": "firstLaunch", "mutation": { "kind": "triggerAction", "unitId": { "alias": "probe" }, "actionName": "launch" } },
+    { "type": "wait", "ticks": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "mount" }, "expression": "memory.interceptCount>=1 and self.resource.anti_nuke_charge<3" }, "message": "轻层拦截已开火并消耗库存" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "mount" }, "memoryName": "interceptCount", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "mount" }, "resourceName": "anti_nuke_charge", "operation": "set", "value": 2 } },
+    { "type": "mutation", "bind": "secondLaunch", "mutation": { "kind": "triggerAction", "unitId": { "alias": "probe" }, "actionName": "launchHeavy" } },
+    { "type": "wait", "ticks": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "mount" }, "expression": "memory.interceptCount>=1" }, "message": "重层拦截已开火" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "mount" }, "expression": "self.resource.anti_nuke_charge==0" }, "message": "重层拦截耗尽两点库存" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "mount" }, "memoryName": "interceptCount", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "probe" }, "actionName": "launch" } },
+    { "type": "wait", "ticks": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "mount" }, "expression": "memory.interceptCount==0 and self.resource.anti_nuke_charge==0" }, "message": "库存耗尽后两层均不再拦截" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "carrier" }, "expression": "self.numberOfAttachedUnits(withTag='anti_nuke_mount',greaterThan=0)" }, "message": "航母自动挂载反核附件" }
+  ]
+}

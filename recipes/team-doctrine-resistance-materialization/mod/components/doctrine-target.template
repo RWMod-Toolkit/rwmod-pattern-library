@@ -1,0 +1,45 @@
+[core]
+dont_load:true
+mass:40
+maxHp:1000
+price:0
+radius:10
+tags:doctrine_target
+autoTriggerCooldownTime:0.1s
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_materializeKineticTier2]
+autoTrigger:if self.globalTeamTags(includes='doctrine_kinetic_2') and not self.tags(includes='resist_kinetic_2')
+temporarilyRemoveTags:resist_kinetic_1
+temporarilyAddTags:resist_kinetic_2
+
+[hiddenAction_materializeKineticTier1]
+autoTrigger:if self.globalTeamTags(includes='doctrine_kinetic_1') and not self.globalTeamTags(includes='doctrine_kinetic_2') and not self.tags(includes='resist_kinetic_1')
+temporarilyRemoveTags:resist_kinetic_2
+temporarilyAddTags:resist_kinetic_1
+
+[hiddenAction_clearKineticDoctrine]
+autoTrigger:if not self.globalTeamTags(includes='doctrine_kinetic_1') and not self.globalTeamTags(includes='doctrine_kinetic_2') and (self.tags(includes='resist_kinetic_1') or self.tags(includes='resist_kinetic_2'))
+temporarilyRemoveTags:resist_kinetic_1,resist_kinetic_2
+
+[hiddenAction_materializeEnergyTier2]
+autoTrigger:if self.globalTeamTags(includes='doctrine_energy_2') and not self.tags(includes='resist_energy_2')
+temporarilyRemoveTags:resist_energy_1
+temporarilyAddTags:resist_energy_2
+
+[hiddenAction_materializeEnergyTier1]
+autoTrigger:if self.globalTeamTags(includes='doctrine_energy_1') and not self.globalTeamTags(includes='doctrine_energy_2') and not self.tags(includes='resist_energy_1')
+temporarilyRemoveTags:resist_energy_2
+temporarilyAddTags:resist_energy_1
+
+[hiddenAction_clearEnergyDoctrine]
+autoTrigger:if not self.globalTeamTags(includes='doctrine_energy_1') and not self.globalTeamTags(includes='doctrine_energy_2') and (self.tags(includes='resist_energy_1') or self.tags(includes='resist_energy_2'))
+temporarilyRemoveTags:resist_energy_1,resist_energy_2

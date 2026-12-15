@@ -1,0 +1,31 @@
+[core]
+dont_load:true
+mass:10
+maxHp:100
+price:0
+radius:4
+tags:token_selector
+defineUnitMemory:unit scheduler, number selectorId, number ackAfter, number lastSeenEpoch, number lastAttempt, number lastAckedEpoch, number deliveries, number acks
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_receiveOffer]
+autoTriggerOnEvent:newMessage(withTag='token_offer')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if eventData(name='holderId',type='number')==memory.selectorId and (eventData(name='epoch',type='number')>memory.lastSeenEpoch or (eventData(name='epoch',type='number')==memory.lastSeenEpoch and eventData(name='attempt',type='number')>memory.lastAttempt))
+setUnitMemory:scheduler=eventSource,lastSeenEpoch=eventData(name='epoch',type='number'),lastAttempt=eventData(name='attempt',type='number'),deliveries=memory.deliveries+1
+alsoTriggerAction:maybeAck
+
+[hiddenAction_maybeAck]
+requireConditional:if memory.scheduler!=nullUnit and memory.lastAttempt>=memory.ackAfter and memory.lastAckedEpoch<memory.lastSeenEpoch
+sendMessageTo:memory.scheduler
+sendMessageWithTags:token_ack
+sendMessageWithData:epoch=memory.lastSeenEpoch,holderId=memory.selectorId
+setUnitMemory:lastAckedEpoch=memory.lastSeenEpoch,acks=memory.acks+1

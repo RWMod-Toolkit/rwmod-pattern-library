@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "name": "移动基地部署与收回",
+  "seed": 101,
+  "steps": [
+    { "type": "spawn", "unitType": "mobile_base", "teamId": 0, "x": 100, "y": 100, "alias": "base" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "base" }, "actionName": "deploy" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "base" }, "expression": "self.tags(includes='deployed_base')" }, "message": "移动形态已转换为部署形态" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "base" }, "actionName": "undeploy" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "base" }, "expression": "self.tags(includes='mobile_base')" }, "message": "部署形态可逆地恢复为移动形态" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "base" }, "actionName": "blink" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "base" }, "expression": "memory.blinked==true" }, "message": "移动形态已进入 Blink 投射物与动画效果链" },
+
+    { "type": "spawn", "unitType": "mobile_base", "teamId": 0, "x": 200, "y": 100, "alias": "channelComplete" },
+    { "type": "spawn", "unitType": "mobile_base", "teamId": 0, "x": 300, "y": 100, "alias": "channelCancel" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "channelComplete" }, "actionName": "beginChannelBlink" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "channelCancel" }, "actionName": "beginChannelBlink" } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "channelComplete" }, "expression": "self.queueSize(withActionTag='blink_channel')>0" }, "deadlineTick": 60 },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "channelCancel" }, "expression": "self.queueSize(withActionTag='blink_channel')>0" }, "deadlineTick": 60 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "channelComplete" }, "expression": "not memory.blinked and self.queueSize(withActionTag='blink_channel')==1" }, "message": "排队中的 Action Tag 是业务与 Decal 共用的唯一进行中状态" },
+    { "type": "mutation", "mutation": { "kind": "completeAction", "unitId": { "alias": "channelComplete" } } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "channelComplete" }, "expression": "memory.blinked and self.queueSize(withActionTag='blink_channel')==0" }, "deadlineTick": 80 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "channelCancel" }, "actionName": "cancelChannelBlink" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "channelCancel" }, "expression": "not memory.blinked and self.queueSize(withActionTag='blink_channel')==0" }, "message": "退款取消队列后业务与表现条件同时归零" }
+  ]
+}

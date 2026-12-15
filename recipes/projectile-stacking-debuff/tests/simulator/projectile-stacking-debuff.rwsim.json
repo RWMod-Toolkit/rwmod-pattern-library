@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "name": "投射物标签叠层 Debuff",
+  "seed": 101,
+  "steps": [
+    { "type": "spawn", "unitType": "debuff_launcher", "teamId": 0, "x": 100, "y": 100, "alias": "launcher" },
+    { "type": "spawn", "unitType": "debuff_target", "teamId": 1, "x": 145, "y": 100, "alias": "target" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "launcher" }], "targetUnitId": { "alias": "target" } } },
+    { "type": "wait", "ticks": 70 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "target" }, "expression": "self.resource.heat_stack==3" }, "message": "投射物标签把 Debuff 叠加到上限" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "target" }, "actionName": "coolStack" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "target" }, "expression": "self.resource.heat_stack==2" }, "message": "叠层状态可以按组件规则衰减" }
+  ]
+}

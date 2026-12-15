@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "name": "邻域消息去重",
+  "seed": 47,
+  "variables": {
+    "hubSpawn": { "type": "json", "value": null },
+    "listenerSpawn": { "type": "json", "value": null },
+    "firstDelivery": { "type": "json", "value": null },
+    "secondDelivery": { "type": "json", "value": null }
+  },
+  "steps": [
+    { "type": "spawn", "unitType": "message_hub", "teamId": 0, "x": 100, "y": 100, "alias": "hub", "bind": "hubSpawn" },
+    { "type": "spawn", "unitType": "message_listener", "teamId": 0, "x": 112, "y": 100, "alias": "listener", "bind": "listenerSpawn" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "hub" }, "actionName": "sendNoise" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "listener" }, "expression": "memory.messageHandled==false" }, "message": "错误标签不改变接收状态" },
+    { "type": "mutation", "bind": "firstDelivery", "mutation": { "kind": "triggerAction", "unitId": { "alias": "hub" }, "actionName": "sendPing" } },
+    { "type": "mutation", "bind": "secondDelivery", "mutation": { "kind": "triggerAction", "unitId": { "alias": "hub" }, "actionName": "sendPing" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "listener" }, "expression": "memory.messageHandled==true and memory.messageHits==1" }, "message": "重复事件只处理一次" }
+  ]
+}

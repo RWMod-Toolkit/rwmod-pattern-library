@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "name": "有界经验技能回放",
+  "seed": 41,
+  "variables": {
+    "firstSpawn": { "type": "json", "value": null },
+    "secondSpawn": { "type": "json", "value": null },
+    "firstRoll": { "type": "json", "value": null },
+    "secondRoll": { "type": "json", "value": null }
+  },
+  "steps": [
+    { "type": "spawn", "unitType": "experience_core", "teamId": 0, "x": 80, "y": 80, "alias": "first", "bind": "firstSpawn" },
+    { "type": "spawn", "unitType": "experience_core", "teamId": 0, "x": 120, "y": 80, "alias": "second", "bind": "secondSpawn" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "first" }, "resourceName": "experience", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "second" }, "resourceName": "experience", "operation": "set", "value": 1 } },
+    { "type": "mutation", "bind": "firstRoll", "mutation": { "kind": "triggerAction", "unitId": { "alias": "first" }, "actionName": "rollSkill" } },
+    { "type": "mutation", "bind": "secondRoll", "mutation": { "kind": "triggerAction", "unitId": { "alias": "second" }, "actionName": "rollSkill" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "first" }, "expression": "memory.skillSlot>=1 and memory.skillSlot<=3 and memory.skillA!=memory.skillB and memory.rollCount==1" }, "message": "固定种子运行中的技能槽有界且组内去重" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "second" }, "expression": "memory.skillSlot>=1 and memory.skillSlot<=3 and memory.skillA!=memory.skillB and memory.rollCount==1" }, "message": "第二个单位也只抽取一次" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "name": "能量门控持续扫描光束",
+  "seed": 229,
+  "steps": [
+    { "type": "spawn", "unitType": "beam_host", "teamId": 0, "x": 100, "y": 100, "alias": "host" },
+    { "type": "spawn", "unitType": "beam_target", "teamId": 1, "x": 140, "y": 100, "alias": "firstTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "setUnitProperty", "unitId": { "alias": "host" }, "property": "energy", "value": 6 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "host" }], "targetUnitId": { "alias": "firstTarget" } } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "firstTarget" }, "expression": "self.hp<self.maxHp" }, "deadlineTick": 80 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.energy(lessThan=6)" }, "message": "连续光束开火会消耗本地能量" },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "lte", "right": { "kind": "literal", "value": 1 } }, "message": "instantReuseLast 使同一炮塔保持单个复用对象" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "firstTarget" }] } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "mutation", "mutation": { "kind": "setUnitProperty", "unitId": { "alias": "host" }, "property": "energy", "value": 0 } },
+    { "type": "spawn", "unitType": "beam_target", "teamId": 1, "x": 140, "y": 100, "alias": "secondTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "host" }], "targetUnitId": { "alias": "secondTarget" } } },
+    { "type": "wait", "ticks": 20 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "secondTarget" }, "expression": "self.hp==self.maxHp" }, "message": "能量未充满时新的目标保持无伤" },
+    { "type": "wait", "ticks": 130 },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "host" }], "targetUnitId": { "alias": "secondTarget" } } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "secondTarget" }, "expression": "self.hp<self.maxHp" }, "deadlineTick": 260 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "secondTarget" }, "expression": "self.hp<self.maxHp" }, "message": "能量充满后光束恢复开火" }
+  ]
+}

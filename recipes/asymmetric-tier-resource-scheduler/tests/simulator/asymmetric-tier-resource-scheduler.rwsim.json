@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "name": "非对称多级资源调度",
+  "seed": 233,
+  "steps": [
+    { "type": "spawn", "unitType": "tier_scheduler", "teamId": 0, "x": 100, "y": 100, "alias": "scheduler" },
+    { "type": "spawn", "unitType": "tier_scheduler", "teamId": 1, "x": 220, "y": 100, "alias": "otherTeam" },
+    { "type": "wait", "ticks": 1 },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_current", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scheduler" }, "actionName": "setNegativeInput" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==0 and memory.display==0" }, "message": "负输入被下限钳制为零级" },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_current", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_input", "operation": "set", "value": 199 } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==0 and memory.display==0" }, "message": "一百九十九仍为零级" },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_current", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_input", "operation": "set", "value": 200 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==1" }, "deadlineTick": 60 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==1 and memory.display==1" }, "message": "二百点输入上升时一步到达一级" },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_current", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_input", "operation": "set", "value": 999 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==4" }, "deadlineTick": 100 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==4 and memory.display==4" }, "message": "九百九十九点向下取整为四级" },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_current", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_input", "operation": "set", "value": 1000 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==5" }, "deadlineTick": 140 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "self.resource(type='tier_current')==5 and memory.display==5" }, "message": "一千点达到五级上限" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherTeam" }, "expression": "self.resource(type='tier_current')==0 and memory.riseSteps==0 and memory.display==0" }, "message": "队伍一不会读取队伍零的全局资源" },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "otherTeam" }, "resourceName": "tier_input", "operation": "set", "value": 999 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "otherTeam" }, "expression": "self.resource(type='tier_current')==4" }, "deadlineTick": 180 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherTeam" }, "expression": "self.resource(type='tier_current')==4 and memory.display==4 and memory.riseSteps==1" }, "message": "另一队只响应自己的输入" },
+
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_input", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "scheduler" }, "resourceName": "tier_current", "operation": "set", "value": 5 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scheduler" }, "memoryName": "decaySteps", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scheduler" }, "memoryName": "display", "operation": "set", "value": 5 } },
+    {
+      "type": "repeat",
+      "count": 149,
+      "maxIterations": 149,
+      "steps": [
+        { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scheduler" }, "actionName": "decayToTarget" } }
+      ]
+    },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "memory.decaySteps==149 and self.resource(type='tier_current')>0 and memory.display==0" }, "message": "少于一百五十次不能保证归零，但显示值已按当前值向下取整" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scheduler" }, "actionName": "decayToTarget" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "memory.decaySteps==150 and self.resource(type='tier_current')==0 and memory.display==0" }, "message": "五级下降到零级恰好需要一百五十次更新" },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scheduler" }, "expression": "memory.decaySteps==150 and self.resource(type='tier_current')==0 and memory.display==0" }, "message": "达到目标后重复 Tick 不再漂移" }
+  ]
+}

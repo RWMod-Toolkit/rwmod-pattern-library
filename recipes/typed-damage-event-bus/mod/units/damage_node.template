@@ -1,0 +1,63 @@
+[core]
+dont_load:true
+mass:30
+maxHp:200
+price:0
+radius:6
+tags:damage_node
+defineUnitMemory:number lastEventId, number physical, number magic, number trueDamage, number physicalResistance, number magicResistance, number shareCount, number applied, number events, boolean forwarded, unit attacker, unit origin
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_receiveDamage]
+autoTriggerOnEvent:newMessage(withTag='damage_event')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if eventData(name='eventId',type='number')>memory.lastEventId
+setUnitMemory:lastEventId=eventData(name='eventId',type='number'),physical=max(0,eventData(name='physical',type='number')),magic=max(0,eventData(name='magic',type='number')),trueDamage=max(0,eventData(name='trueDamage',type='number')),attacker=eventData(name='attacker',type='unit'),origin=eventData(name='origin',type='unit'),forwarded=eventData(name='forwarded',type='boolean')
+alsoTriggerAction:routeRoot,routeForwarded
+
+[hiddenAction_routeRoot]
+requireConditional:if not memory.forwarded
+setUnitMemory:shareCount=min(2,numberOfUnitsInTeam(withTag='damage_sharer',withinRange=80))
+takeResources:hp=0
+takeResources_discardCollected:true
+takeResources_includeUnitsWithinRange:80
+takeResources_includeUnitsWithinRange_team:own
+takeResources_excludeUnitsWithoutTags:damage_sharer
+takeResources_maxUnits:2
+takeResources_searchOnly:true
+takeResources_triggerActionForEach:forwardShare
+alsoTriggerAction:applyRoot
+
+[hiddenAction_forwardShare]
+sendMessageTo:thisActionTarget
+sendMessageWithTags:damage_event
+sendMessageWithData:eventId=memory.lastEventId,physical=memory.physical*0.25,magic=memory.magic*0.25,trueDamage=memory.trueDamage*0.25,attacker=memory.attacker,origin=memory.origin,forwarded=true
+
+[hiddenAction_routeForwarded]
+requireConditional:if memory.forwarded
+setUnitMemory:shareCount=0
+alsoTriggerAction:applyForwarded
+
+[hiddenAction_applyRoot]
+setUnitMemory:applied=min(self.hp,(memory.physical*100/(100+max(0,memory.physicalResistance))+memory.magic*100/(100+max(0,memory.magicResistance))+memory.trueDamage)*(1-memory.shareCount*0.25)),events=memory.events+1
+addResourcesWithLogic:hp=-min(self.hp,(memory.physical*100/(100+max(0,memory.physicalResistance))+memory.magic*100/(100+max(0,memory.magicResistance))+memory.trueDamage)*(1-memory.shareCount*0.25))
+alsoTriggerAction:sendReceipt
+
+[hiddenAction_applyForwarded]
+setUnitMemory:applied=min(self.hp,memory.physical*100/(100+max(0,memory.physicalResistance))+memory.magic*100/(100+max(0,memory.magicResistance))+memory.trueDamage),events=memory.events+1
+addResourcesWithLogic:hp=-min(self.hp,memory.physical*100/(100+max(0,memory.physicalResistance))+memory.magic*100/(100+max(0,memory.magicResistance))+memory.trueDamage)
+alsoTriggerAction:sendReceipt
+
+[hiddenAction_sendReceipt]
+requireConditional:if memory.attacker!=nullUnit
+sendMessageTo:memory.attacker
+sendMessageWithTags:damage_applied
+sendMessageWithData:eventId=memory.lastEventId,applied=memory.applied,origin=memory.origin

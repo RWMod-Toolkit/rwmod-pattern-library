@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "name": "模块蜘蛛双槽差分属性账本",
+  "seed": 59,
+  "variables": {
+    "spawnResult": { "type": "json", "value": null },
+    "recalculateResult": { "type": "json", "value": null }
+  },
+  "steps": [
+    { "type": "spawn", "unitType": "module_spider", "teamId": 0, "x": 100, "y": 100, "alias": "spider", "bind": "spawnResult" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "bind": "recalculateResult", "mutation": { "kind": "triggerAction", "unitId": { "alias": "spider" }, "actionName": "recalculateModules" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "spider" }, "expression": "self.tags(includes='modules_ready') and memory.moduleReady==true and memory.appliedModules==2 and memory.lastModuleDelta==2 and memory.refreshes==1 and self.numberOfAttachedUnits(withTag='spider_module',greaterThan=1)" }, "message": "两个真实附件槽按新旧数量差一次性写入属性账本" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "spider" }, "actionName": "recalculateModules" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "spider" }, "expression": "memory.appliedModules==2 and memory.lastModuleDelta==0 and memory.refreshes==2" }, "message": "附件数量不变时重复刷新得到零差值" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "spider" }, "actionName": "removeSpeedModule" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "spider" }, "actionName": "recalculateModules" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "spider" }, "expression": "self.numberOfAttachedUnits(withTag='spider_module',lessThan=2) and self.numberOfAttachedUnits(withTag='spider_module',greaterThan=0) and memory.appliedModules==1 and memory.lastModuleDelta==-1 and memory.refreshes==3" }, "message": "移除一个槽位后只应用负一差值并回写新快照" }
+  ]
+}

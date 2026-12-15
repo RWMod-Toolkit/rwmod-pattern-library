@@ -1,0 +1,25 @@
+[core]
+dont_load:true
+mass:100
+maxHp:180
+price:0
+radius:12
+tags:relay_endpoint,relay_receiver
+defineUnitMemory:unit linked, number linkHits
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_receiveLink]
+autoTriggerOnEvent:newMessage(withTag='relay_link')
+autoTriggerOnEventRecursionLimit:1
+requireConditional:if memory.linked!=eventSource
+setUnitMemory:linked=eventSource,linkHits=memory.linkHits+1
+sendMessageTo:eventSource
+sendMessageWithTags:relay_link_ack

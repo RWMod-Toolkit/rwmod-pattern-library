@@ -1,0 +1,1845 @@
+{
+  "learningBatches": [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "special"
+  ],
+  "recipes": [
+    {
+      "id": "experience-random-skill",
+      "title": "经验随机技能",
+      "summary": "以固定种子场景驱动有界技能槽抽取，组内去重并把结果写入可诊断 Memory。",
+      "tags": [
+        "experience",
+        "random",
+        "memory",
+        "replay"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "experience_core"
+      ],
+      "files": [
+        "recipes/experience-random-skill/rwmod.config.json",
+        "recipes/experience-random-skill/mod/components/experience.template",
+        "recipes/experience-random-skill/mod/units/experience_core.ini",
+        "recipes/experience-random-skill/tests/simulator/experience-random-skill.rwsim.json"
+      ],
+      "scenario": "recipes/experience-random-skill/tests/simulator/experience-random-skill.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "neighborhood-message",
+      "title": "邻域消息传播",
+      "summary": "把范围消息、标签过滤和已处理 Memory 合成为一次性邻域传播，错误标签与重复事件都不改变状态。",
+      "tags": [
+        "message",
+        "neighborhood",
+        "dedupe",
+        "tags"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "message_hub",
+        "message_listener"
+      ],
+      "files": [
+        "recipes/neighborhood-message/rwmod.config.json",
+        "recipes/neighborhood-message/mod/components/message.template",
+        "recipes/neighborhood-message/mod/units/message_hub.ini",
+        "recipes/neighborhood-message/mod/units/message_listener.ini",
+        "recipes/neighborhood-message/tests/simulator/neighborhood-message.rwsim.json"
+      ],
+      "scenario": "recipes/neighborhood-message/tests/simulator/neighborhood-message.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "random-blind-box",
+      "title": "随机盲盒",
+      "summary": "将一次抽取限制为单结果，抽取后立即复位状态并用固定种子保留可重放边界。",
+      "tags": [
+        "random",
+        "blind-box",
+        "reset",
+        "resource"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "blind_box",
+        "box_reward"
+      ],
+      "files": [
+        "recipes/random-blind-box/rwmod.config.json",
+        "recipes/random-blind-box/mod/components/box.template",
+        "recipes/random-blind-box/mod/units/blind_box.ini",
+        "recipes/random-blind-box/mod/units/box_reward.ini",
+        "recipes/random-blind-box/tests/simulator/random-blind-box.rwsim.json"
+      ],
+      "scenario": "recipes/random-blind-box/tests/simulator/random-blind-box.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "module-spider",
+      "title": "模块蜘蛛",
+      "summary": "把底盘、速度槽和武器槽拆成跨文件模板，以已应用模块快照计算 Attachment 数量差分，只把净增减写入单位属性，避免重复刷新累加。",
+      "tags": [
+        "module",
+        "attachment",
+        "template",
+        "event",
+        "memory",
+        "delta-ledger"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "module_spider"
+      ],
+      "files": [
+        "recipes/module-spider/rwmod.config.json",
+        "recipes/module-spider/mod/components/chassis.template",
+        "recipes/module-spider/mod/components/speed_slot.template",
+        "recipes/module-spider/mod/components/weapon_slot.template",
+        "recipes/module-spider/mod/units/module_spider.ini",
+        "recipes/module-spider/mod/units/spider_speed_module.ini",
+        "recipes/module-spider/mod/units/spider_weapon_module.ini",
+        "recipes/module-spider/tests/simulator/module-spider.rwsim.json"
+      ],
+      "scenario": "recipes/module-spider/tests/simulator/module-spider.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "carrier-anti-nuke",
+      "title": "航母反核附件",
+      "summary": "在自包含航母上把轻重拦截库存与附件槽分离，用标签、距离和分级资源消耗表达两层反核。",
+      "tags": [
+        "carrier",
+        "anti-nuke",
+        "attachment",
+        "resource"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "carrier_core",
+        "anti_nuke_mount",
+        "nuke_probe"
+      ],
+      "files": [
+        "recipes/carrier-anti-nuke/rwmod.config.json",
+        "recipes/carrier-anti-nuke/mod/components/carrier.template",
+        "recipes/carrier-anti-nuke/mod/components/anti-nuke.template",
+        "recipes/carrier-anti-nuke/mod/units/carrier_core.ini",
+        "recipes/carrier-anti-nuke/mod/units/anti_nuke_mount.ini",
+        "recipes/carrier-anti-nuke/mod/units/nuke_probe.ini",
+        "recipes/carrier-anti-nuke/tests/simulator/carrier-anti-nuke.rwsim.json"
+      ],
+      "scenario": "recipes/carrier-anti-nuke/tests/simulator/carrier-anti-nuke.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "large-upgrade-panel",
+      "title": "大型升级面板",
+      "summary": "用跨文件资源、Memory、Action、标签与四个 decal 状态组成升级面板，每格只允许一次状态推进。",
+      "tags": [
+        "upgrade",
+        "panel",
+        "action",
+        "memory",
+        "decal"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "upgrade_panel"
+      ],
+      "files": [
+        "recipes/large-upgrade-panel/rwmod.config.json",
+        "recipes/large-upgrade-panel/mod/components/panel.template",
+        "recipes/large-upgrade-panel/mod/components/panel-actions.template",
+        "recipes/large-upgrade-panel/mod/units/upgrade_panel.ini",
+        "recipes/large-upgrade-panel/tests/simulator/large-upgrade-panel.rwsim.json"
+      ],
+      "scenario": "recipes/large-upgrade-panel/tests/simulator/large-upgrade-panel.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "autonomous-sortie-loop",
+      "title": "自主出击返航循环",
+      "summary": "用能量消耗、母舰目标、自动装载和父级补给组成无人机出击、返航、恢复与再出击闭环。",
+      "tags": [
+        "drone",
+        "carrier",
+        "energy",
+        "transport"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "sortie_carrier"
+      ],
+      "files": [
+        "recipes/autonomous-sortie-loop/rwmod.config.json",
+        "recipes/autonomous-sortie-loop/mod/units/sortie_carrier.ini",
+        "recipes/autonomous-sortie-loop/mod/units/sortie_carrier.template",
+        "recipes/autonomous-sortie-loop/mod/units/sortie_drone.ini",
+        "recipes/autonomous-sortie-loop/mod/units/sortie_drone.template",
+        "recipes/autonomous-sortie-loop/tests/simulator/autonomous-sortie-loop.rwsim.json"
+      ],
+      "scenario": "recipes/autonomous-sortie-loop/tests/simulator/autonomous-sortie-loop.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "death-probability-chain",
+      "title": "死亡概率演化链",
+      "summary": "用 unitsSpawnedOnDeath 的 spawnChance 与 maxSpawnLimit 表达死亡后候选分支，并用消息记录死亡事件。",
+      "tags": [
+        "death",
+        "probability",
+        "spawn",
+        "evolution"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "death_seed"
+      ],
+      "files": [
+        "recipes/death-probability-chain/rwmod.config.json",
+        "recipes/death-probability-chain/mod/units/death_branch_a.ini",
+        "recipes/death-probability-chain/mod/units/death_branch_a.template",
+        "recipes/death-probability-chain/mod/units/death_branch_b.ini",
+        "recipes/death-probability-chain/mod/units/death_branch_b.template",
+        "recipes/death-probability-chain/mod/units/death_observer.ini",
+        "recipes/death-probability-chain/mod/units/death_observer.template",
+        "recipes/death-probability-chain/mod/units/death_seed.ini",
+        "recipes/death-probability-chain/mod/units/death_seed.template",
+        "recipes/death-probability-chain/tests/simulator/death-probability-chain.rwsim.json"
+      ],
+      "scenario": "recipes/death-probability-chain/tests/simulator/death-probability-chain.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "mobile-deploy-blink",
+      "title": "移动部署与 Blink",
+      "summary": "把形态部署转换与投射物传送原创组合成一条状态机；另用带 Action Tag 的队列同时驱动蓄力业务时序与 Decal 可见性，退款后两者同步清零。",
+      "tags": [
+        "deploy",
+        "convert",
+        "blink",
+        "projectile",
+        "queue",
+        "decal",
+        "single-source-of-truth"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "mobile_base"
+      ],
+      "files": [
+        "recipes/mobile-deploy-blink/rwmod.config.json",
+        "recipes/mobile-deploy-blink/mod/units/mobile_base.ini",
+        "recipes/mobile-deploy-blink/mod/units/mobile_base.template",
+        "recipes/mobile-deploy-blink/mod/units/mobile_base_deployed.ini",
+        "recipes/mobile-deploy-blink/mod/units/mobile_base_deployed.template",
+        "recipes/mobile-deploy-blink/tests/simulator/mobile-deploy-blink.rwsim.json"
+      ],
+      "scenario": "recipes/mobile-deploy-blink/tests/simulator/mobile-deploy-blink.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "ritual-network",
+      "title": "仪式节点网络",
+      "summary": "用多节点消息接力、节点 Memory 去重和末端确认组成可诊断的闭环网络。",
+      "tags": [
+        "message",
+        "network",
+        "memory",
+        "cycle"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "ritual_alpha"
+      ],
+      "files": [
+        "recipes/ritual-network/rwmod.config.json",
+        "recipes/ritual-network/mod/units/ritual_alpha.ini",
+        "recipes/ritual-network/mod/units/ritual_alpha.template",
+        "recipes/ritual-network/mod/units/ritual_beta.ini",
+        "recipes/ritual-network/mod/units/ritual_beta.template",
+        "recipes/ritual-network/mod/units/ritual_gamma.ini",
+        "recipes/ritual-network/mod/units/ritual_gamma.template",
+        "recipes/ritual-network/tests/simulator/ritual-network.rwsim.json"
+      ],
+      "scenario": "recipes/ritual-network/tests/simulator/ritual-network.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "spatial-propagation",
+      "title": "空间状态传播",
+      "summary": "把消息标签、邻域选择和状态去重压缩成可重复复扫的空间接力，避免同一节点反复传播。",
+      "tags": [
+        "spatial",
+        "message",
+        "state",
+        "dedupe"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "spread_source"
+      ],
+      "files": [
+        "recipes/spatial-propagation/rwmod.config.json",
+        "recipes/spatial-propagation/mod/units/spread_source.ini",
+        "recipes/spatial-propagation/mod/units/spread_source.template",
+        "recipes/spatial-propagation/mod/units/spread_tile.ini",
+        "recipes/spatial-propagation/mod/units/spread_tile.template",
+        "recipes/spatial-propagation/tests/simulator/spatial-propagation.rwsim.json"
+      ],
+      "scenario": "recipes/spatial-propagation/tests/simulator/spatial-propagation.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "staged-strike-effects",
+      "title": "分阶段打击效果",
+      "summary": "用 Action、动画关键帧、多级 Projectile 和有限生命周期叶 Effect 表达主动打击；包含固定五发延迟 Beam、陆地/液体过滤以及低 alpha、无后继的位移 Effect 叶。",
+      "tags": [
+        "strike",
+        "animation",
+        "timeline",
+        "projectile",
+        "beam",
+        "effect",
+        "displacement",
+        "terrain",
+        "bounded"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "strike_platform"
+      ],
+      "files": [
+        "recipes/staged-strike-effects/rwmod.config.json",
+        "recipes/staged-strike-effects/mod/units/strike_platform.ini",
+        "recipes/staged-strike-effects/mod/units/strike_platform.template",
+        "recipes/staged-strike-effects/tests/simulator/staged-strike-effects.rwsim.json"
+      ],
+      "scenario": "recipes/staged-strike-effects/tests/simulator/staged-strike-effects.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "SHARED:beam3.png",
+        "SHARED:beam1_start.png",
+        "SHARED:beam1_end.png",
+        "SHARED:ripple_normal_128.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "team-control-transfer",
+      "title": "队伍控制转移",
+      "summary": "先把原队伍写入 Memory，再按事件来源临时转队并通过独立行动恢复，固定队伍仅用于场景夹具。",
+      "tags": [
+        "team",
+        "control",
+        "memory",
+        "restore"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "controlled_unit"
+      ],
+      "files": [
+        "recipes/team-control-transfer/rwmod.config.json",
+        "recipes/team-control-transfer/mod/units/controlled_unit.ini",
+        "recipes/team-control-transfer/mod/units/controlled_unit.template",
+        "recipes/team-control-transfer/tests/simulator/team-control-transfer.rwsim.json"
+      ],
+      "scenario": "recipes/team-control-transfer/tests/simulator/team-control-transfer.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "terrain-random-conversion",
+      "title": "地形门控随机转换",
+      "summary": "在落地边界先区分陆地与水面，再用固定种子随机值选择唯一转换结果。",
+      "tags": [
+        "terrain",
+        "random",
+        "conversion",
+        "state"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "landing_capsule"
+      ],
+      "files": [
+        "recipes/terrain-random-conversion/rwmod.config.json",
+        "recipes/terrain-random-conversion/mod/units/landing_capsule.ini",
+        "recipes/terrain-random-conversion/mod/units/landing_capsule.template",
+        "recipes/terrain-random-conversion/mod/units/landed_alpha.ini",
+        "recipes/terrain-random-conversion/mod/units/landed_beta.ini",
+        "recipes/terrain-random-conversion/mod/units/landed_gamma.ini",
+        "recipes/terrain-random-conversion/mod/units/landed_result.template",
+        "recipes/terrain-random-conversion/tests/simulator/terrain-random-conversion.rwsim.json"
+      ],
+      "scenario": "recipes/terrain-random-conversion/tests/simulator/terrain-random-conversion.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn"
+      ]
+    },
+    {
+      "id": "resource-lifecycle-economy",
+      "title": "资源生命周期经济",
+      "summary": "把资源生成、容量供给与占用、死亡返还、兑换和延期偿还组织为可独立复用的经济生命周期。",
+      "tags": [
+        "resource",
+        "generation",
+        "loan",
+        "exchange"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "economy_hub",
+        "capacity_consumer",
+        "loan_contract"
+      ],
+      "files": [
+        "recipes/resource-lifecycle-economy/rwmod.config.json",
+        "recipes/resource-lifecycle-economy/mod/components/economy.template",
+        "recipes/resource-lifecycle-economy/mod/units/capacity_consumer.ini",
+        "recipes/resource-lifecycle-economy/mod/units/capacity_consumer.template",
+        "recipes/resource-lifecycle-economy/mod/units/economy_hub.ini",
+        "recipes/resource-lifecycle-economy/mod/units/economy_hub.template",
+        "recipes/resource-lifecycle-economy/mod/units/economy_observer.ini",
+        "recipes/resource-lifecycle-economy/mod/units/economy_observer.template",
+        "recipes/resource-lifecycle-economy/mod/units/loan_contract.ini",
+        "recipes/resource-lifecycle-economy/mod/units/loan_contract.template",
+        "recipes/resource-lifecycle-economy/tests/simulator/resource-lifecycle-economy.rwsim.json"
+      ],
+      "scenario": "recipes/resource-lifecycle-economy/tests/simulator/resource-lifecycle-economy.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn"
+      ]
+    },
+    {
+      "id": "projectile-stacking-debuff",
+      "title": "投射物标签叠层 Debuff",
+      "summary": "由投射物标签触发受击组件，将状态资源限制在上限内并提供独立衰减路径。",
+      "tags": [
+        "projectile",
+        "tag",
+        "debuff",
+        "stack"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "debuff_launcher",
+        "debuff_target"
+      ],
+      "files": [
+        "recipes/projectile-stacking-debuff/rwmod.config.json",
+        "recipes/projectile-stacking-debuff/mod/components/stacking-debuff.template",
+        "recipes/projectile-stacking-debuff/mod/units/debuff_launcher.ini",
+        "recipes/projectile-stacking-debuff/mod/units/debuff_launcher.template",
+        "recipes/projectile-stacking-debuff/mod/units/debuff_target.ini",
+        "recipes/projectile-stacking-debuff/mod/units/debuff_target.template",
+        "recipes/projectile-stacking-debuff/tests/simulator/projectile-stacking-debuff.rwsim.json"
+      ],
+      "scenario": "recipes/projectile-stacking-debuff/tests/simulator/projectile-stacking-debuff.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "resource-global-scheduler",
+      "title": "全局资源调度",
+      "summary": "按上限换算两种全局资源，并把完成状态同步为队伍标签；触发门槛与转换严格下界分开。",
+      "tags": [
+        "resource",
+        "conversion",
+        "team-tag",
+        "scheduler"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "resource_scheduler"
+      ],
+      "files": [
+        "recipes/resource-global-scheduler/rwmod.config.json",
+        "recipes/resource-global-scheduler/mod/units/resource_scheduler.ini",
+        "recipes/resource-global-scheduler/mod/units/resource_scheduler.template",
+        "recipes/resource-global-scheduler/tests/simulator/resource-global-scheduler.rwsim.json"
+      ],
+      "scenario": "recipes/resource-global-scheduler/tests/simulator/resource-global-scheduler.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "attachment-lifecycle",
+      "title": "附件生命周期",
+      "summary": "用槽位过滤分别执行附件删除与卸载，并验证卸载单位继续存活。",
+      "tags": [
+        "attachment",
+        "slot",
+        "unload",
+        "lifecycle"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "lifecycle_host",
+        "lifecycle_module"
+      ],
+      "files": [
+        "recipes/attachment-lifecycle/rwmod.config.json",
+        "recipes/attachment-lifecycle/mod/units/lifecycle_host.ini",
+        "recipes/attachment-lifecycle/mod/units/lifecycle_host.template",
+        "recipes/attachment-lifecycle/mod/units/lifecycle_module.ini",
+        "recipes/attachment-lifecycle/mod/units/lifecycle_module.template",
+        "recipes/attachment-lifecycle/tests/simulator/attachment-lifecycle.rwsim.json"
+      ],
+      "scenario": "recipes/attachment-lifecycle/tests/simulator/attachment-lifecycle.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "resource-transfer-network",
+      "title": "范围资源传输网络",
+      "summary": "在范围、标签和同队过滤下把自定义资源从来源转移到接收方，并用成功与失败动作记录结果。",
+      "tags": [
+        "resource",
+        "range",
+        "team",
+        "transfer"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "transfer_receiver",
+        "transfer_source"
+      ],
+      "files": [
+        "recipes/resource-transfer-network/rwmod.config.json",
+        "recipes/resource-transfer-network/mod/units/transfer_receiver.ini",
+        "recipes/resource-transfer-network/mod/units/transfer_receiver.template",
+        "recipes/resource-transfer-network/mod/units/transfer_source.ini",
+        "recipes/resource-transfer-network/mod/units/transfer_source.template",
+        "recipes/resource-transfer-network/tests/simulator/resource-transfer-network.rwsim.json"
+      ],
+      "scenario": "recipes/resource-transfer-network/tests/simulator/resource-transfer-network.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "tag-to-weapon-capability",
+      "title": "标签映射武器能力",
+      "summary": "以范围内同队标签单位作为能力输入，将结果缓存为一次性资源并由炮塔开火消费。",
+      "tags": [
+        "tag",
+        "resource",
+        "turret",
+        "capability"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "capability_host",
+        "capability_provider",
+        "capability_target"
+      ],
+      "files": [
+        "recipes/tag-to-weapon-capability/rwmod.config.json",
+        "recipes/tag-to-weapon-capability/mod/units/capability_host.ini",
+        "recipes/tag-to-weapon-capability/mod/units/capability_host.template",
+        "recipes/tag-to-weapon-capability/mod/units/capability_provider.ini",
+        "recipes/tag-to-weapon-capability/mod/units/capability_provider.template",
+        "recipes/tag-to-weapon-capability/mod/units/capability_target.ini",
+        "recipes/tag-to-weapon-capability/mod/units/capability_target.template",
+        "recipes/tag-to-weapon-capability/tests/simulator/tag-to-weapon-capability.rwsim.json"
+      ],
+      "scenario": "recipes/tag-to-weapon-capability/tests/simulator/tag-to-weapon-capability.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation",
+        "scenario.command"
+      ]
+    },
+    {
+      "id": "resource-tech-tree",
+      "title": "资源分支科技树",
+      "summary": "用团队节点数量切换研究中心等级，以队伍资源表达互斥研究分支并锁定对应建造项；单个不可再生 energy 令牌串行化本地研究队列，完成时归还。",
+      "tags": [
+        "resource",
+        "technology",
+        "branch",
+        "build-lock",
+        "energy-token",
+        "serialization"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "tech_hub_t1",
+        "tech_hub_t2",
+        "tech_node"
+      ],
+      "files": [
+        "recipes/resource-tech-tree/rwmod.config.json",
+        "recipes/resource-tech-tree/mod/units/tech_alpha_unit.ini",
+        "recipes/resource-tech-tree/mod/units/tech_alpha_unit.template",
+        "recipes/resource-tech-tree/mod/units/tech_beta_unit.ini",
+        "recipes/resource-tech-tree/mod/units/tech_beta_unit.template",
+        "recipes/resource-tech-tree/mod/units/tech_hub_t1.ini",
+        "recipes/resource-tech-tree/mod/units/tech_hub_t1.template",
+        "recipes/resource-tech-tree/mod/units/tech_hub_t2.ini",
+        "recipes/resource-tech-tree/mod/units/tech_hub_t2.template",
+        "recipes/resource-tech-tree/mod/units/tech_node.ini",
+        "recipes/resource-tech-tree/mod/units/tech_node.template",
+        "recipes/resource-tech-tree/tests/simulator/resource-tech-tree.rwsim.json"
+      ],
+      "scenario": "recipes/resource-tech-tree/tests/simulator/resource-tech-tree.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "bounded-projectile-recursion",
+      "title": "有界递归投射物",
+      "summary": "让子投射物自引用但为每条递归生成边设置显式上限，以静态结构证明确定上界，并在场景中抽查数量与最终清理。",
+      "tags": [
+        "projectile",
+        "recursion",
+        "bound",
+        "safety"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "bounded_launcher",
+        "bounded_target"
+      ],
+      "files": [
+        "recipes/bounded-projectile-recursion/rwmod.config.json",
+        "recipes/bounded-projectile-recursion/mod/units/bounded_launcher.ini",
+        "recipes/bounded-projectile-recursion/mod/units/bounded_launcher.template",
+        "recipes/bounded-projectile-recursion/mod/units/bounded_target.ini",
+        "recipes/bounded-projectile-recursion/mod/units/bounded_target.template",
+        "recipes/bounded-projectile-recursion/tests/simulator/bounded-projectile-recursion.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-projectile-recursion/tests/simulator/bounded-projectile-recursion.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation",
+        "scenario.command",
+        "scenario.aggregate"
+      ]
+    },
+    {
+      "id": "faction-selector-protocol",
+      "title": "派系选择器提交协议",
+      "summary": "用选择 Action、准备标签和同队就绪计数把多个选择器收束为各自结果形态；取消可恢复，结果转换不会混淆分支。",
+      "tags": [
+        "selector",
+        "faction",
+        "tag",
+        "copyFromSection",
+        "conversion"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "selector_core",
+        "selector_alpha_result",
+        "selector_beta_result"
+      ],
+      "files": [
+        "recipes/faction-selector-protocol/rwmod.config.json",
+        "recipes/faction-selector-protocol/mod/units/selector_alpha_result.ini",
+        "recipes/faction-selector-protocol/mod/units/selector_alpha_result.template",
+        "recipes/faction-selector-protocol/mod/units/selector_beta_result.ini",
+        "recipes/faction-selector-protocol/mod/units/selector_beta_result.template",
+        "recipes/faction-selector-protocol/mod/units/selector_core.ini",
+        "recipes/faction-selector-protocol/mod/units/selector_core.template",
+        "recipes/faction-selector-protocol/mod/units/selector_probe.ini",
+        "recipes/faction-selector-protocol/mod/units/selector_probe.template",
+        "recipes/faction-selector-protocol/tests/simulator/faction-selector-protocol.rwsim.json"
+      ],
+      "scenario": "recipes/faction-selector-protocol/tests/simulator/faction-selector-protocol.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "global-threshold-state-machine",
+      "title": "全局资源阈值状态机",
+      "summary": "以队伍全局资源驱动阈值标签进入与退出，使用 Memory 保证状态变化幂等，并用另一队伍证明资源作用域隔离。",
+      "tags": [
+        "global-resource",
+        "threshold",
+        "state-machine",
+        "team-scope",
+        "memory"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "threshold_host"
+      ],
+      "files": [
+        "recipes/global-threshold-state-machine/rwmod.config.json",
+        "recipes/global-threshold-state-machine/mod/units/threshold_host.ini",
+        "recipes/global-threshold-state-machine/mod/units/threshold_host.template",
+        "recipes/global-threshold-state-machine/tests/simulator/global-threshold-state-machine.rwsim.json"
+      ],
+      "scenario": "recipes/global-threshold-state-machine/tests/simulator/global-threshold-state-machine.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "plague-propagation-chain",
+      "title": "有界感染与终端幼虫链",
+      "summary": "由有限生命周期 Projectile 把资源写入感染宿主，阈值转为可观察标签，死亡只生成无攻击、无跨代生成边的终端幼虫。",
+      "tags": [
+        "projectile",
+        "infection",
+        "resource",
+        "death",
+        "bounded-chain"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "plague_source",
+        "plague_host",
+        "plague_larva"
+      ],
+      "files": [
+        "recipes/plague-propagation-chain/rwmod.config.json",
+        "recipes/plague-propagation-chain/mod/units/plague_host.ini",
+        "recipes/plague-propagation-chain/mod/units/plague_host.template",
+        "recipes/plague-propagation-chain/mod/units/plague_larva.ini",
+        "recipes/plague-propagation-chain/mod/units/plague_larva.template",
+        "recipes/plague-propagation-chain/mod/units/plague_source.ini",
+        "recipes/plague-propagation-chain/mod/units/plague_source.template",
+        "recipes/plague-propagation-chain/tests/simulator/plague-propagation-chain.rwsim.json"
+      ],
+      "scenario": "recipes/plague-propagation-chain/tests/simulator/plague-propagation-chain.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation",
+        "scenario.command"
+      ]
+    },
+    {
+      "id": "event-value-progression",
+      "title": "事件价值累计与单次晋级",
+      "summary": "在击杀事件中读取事件源价值并累计到 Memory，越过阈值后以标签和计数器保证只晋级一次，后续事件仍可继续累计。",
+      "tags": [
+        "event",
+        "memory",
+        "value",
+        "threshold",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "value_tracker",
+        "value_target"
+      ],
+      "files": [
+        "recipes/event-value-progression/rwmod.config.json",
+        "recipes/event-value-progression/mod/units/value_target.ini",
+        "recipes/event-value-progression/mod/units/value_target.template",
+        "recipes/event-value-progression/mod/units/value_tracker.ini",
+        "recipes/event-value-progression/mod/units/value_tracker.template",
+        "recipes/event-value-progression/tests/simulator/event-value-progression.rwsim.json"
+      ],
+      "scenario": "recipes/event-value-progression/tests/simulator/event-value-progression.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation",
+        "scenario.command"
+      ]
+    },
+    {
+      "id": "bounded-unit-chain",
+      "title": "有界三节点附件链",
+      "summary": "用头、链节和终端尾组成固定三节点 Attachment 链；断链后链节只标记一次恢复角色，父体死亡时未断开的后继节点不留下孤儿。",
+      "tags": [
+        "attachment",
+        "chain",
+        "bounded",
+        "lifecycle",
+        "orphan"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "chain_head",
+        "chain_segment",
+        "chain_tail"
+      ],
+      "files": [
+        "recipes/bounded-unit-chain/rwmod.config.json",
+        "recipes/bounded-unit-chain/mod/units/chain_head.ini",
+        "recipes/bounded-unit-chain/mod/units/chain_head.template",
+        "recipes/bounded-unit-chain/mod/units/chain_observer.ini",
+        "recipes/bounded-unit-chain/mod/units/chain_observer.template",
+        "recipes/bounded-unit-chain/mod/units/chain_segment.ini",
+        "recipes/bounded-unit-chain/mod/units/chain_segment.template",
+        "recipes/bounded-unit-chain/mod/units/chain_tail.ini",
+        "recipes/bounded-unit-chain/mod/units/chain_tail.template",
+        "recipes/bounded-unit-chain/tests/simulator/bounded-unit-chain.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-unit-chain/tests/simulator/bounded-unit-chain.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "contested-capture-point",
+      "title": "争夺占领点状态机",
+      "summary": "用邻域人数差连续推进或回退占领进度，在归零边界切换队伍，并只在进度封顶时生成队伍资源。",
+      "tags": [
+        "capture",
+        "state-machine",
+        "team",
+        "resource",
+        "decal"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "capture_point",
+        "capture_agent"
+      ],
+      "files": [
+        "recipes/contested-capture-point/rwmod.config.json",
+        "recipes/contested-capture-point/mod/units/capture_agent.ini",
+        "recipes/contested-capture-point/mod/units/capture_agent.template",
+        "recipes/contested-capture-point/mod/units/capture_point.ini",
+        "recipes/contested-capture-point/mod/units/capture_point.template",
+        "recipes/contested-capture-point/tests/simulator/contested-capture-point.rwsim.json"
+      ],
+      "scenario": "recipes/contested-capture-point/tests/simulator/contested-capture-point.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "linked-transport-relay",
+      "title": "消息配对运输传送",
+      "summary": "发送端按同队标签绑定接收端，接收端回执确认，绑定后用定向投射物只卸载一个运输载荷，并在端点销毁后清理引用。",
+      "tags": [
+        "message",
+        "transport",
+        "relay",
+        "memory",
+        "cleanup"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "relay_sender",
+        "relay_receiver",
+        "relay_payload"
+      ],
+      "files": [
+        "recipes/linked-transport-relay/rwmod.config.json",
+        "recipes/linked-transport-relay/mod/units/relay_payload.ini",
+        "recipes/linked-transport-relay/mod/units/relay_payload.template",
+        "recipes/linked-transport-relay/mod/units/relay_receiver.ini",
+        "recipes/linked-transport-relay/mod/units/relay_receiver.template",
+        "recipes/linked-transport-relay/mod/units/relay_sender.ini",
+        "recipes/linked-transport-relay/mod/units/relay_sender.template",
+        "recipes/linked-transport-relay/tests/simulator/linked-transport-relay.rwsim.json"
+      ],
+      "scenario": "recipes/linked-transport-relay/tests/simulator/linked-transport-relay.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "finite-impact-chain",
+      "title": "有限命中单位接力链",
+      "summary": "根投射物生成第一阶段，三个显式命名单元逐段发射并生成唯一后继，终端弹丸不再生成单位，从拓扑上保证固定深度。",
+      "tags": [
+        "projectile",
+        "spawn-unit",
+        "chain",
+        "bounded",
+        "terminal"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "impact_launcher",
+        "impact_target",
+        "impact_stage_1",
+        "impact_stage_2",
+        "impact_stage_3"
+      ],
+      "files": [
+        "recipes/finite-impact-chain/rwmod.config.json",
+        "recipes/finite-impact-chain/mod/units/impact_launcher.ini",
+        "recipes/finite-impact-chain/mod/units/impact_launcher.template",
+        "recipes/finite-impact-chain/mod/units/impact_stage_1.ini",
+        "recipes/finite-impact-chain/mod/units/impact_stage_1.template",
+        "recipes/finite-impact-chain/mod/units/impact_stage_2.ini",
+        "recipes/finite-impact-chain/mod/units/impact_stage_2.template",
+        "recipes/finite-impact-chain/mod/units/impact_stage_3.ini",
+        "recipes/finite-impact-chain/mod/units/impact_stage_3.template",
+        "recipes/finite-impact-chain/mod/units/impact_target.ini",
+        "recipes/finite-impact-chain/mod/units/impact_target.template",
+        "recipes/finite-impact-chain/tests/simulator/finite-impact-chain.rwsim.json"
+      ],
+      "scenario": "recipes/finite-impact-chain/tests/simulator/finite-impact-chain.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation",
+        "scenario.command"
+      ]
+    },
+    {
+      "id": "squad-message-protocol",
+      "title": "有界数组编队消息协议",
+      "summary": "成员用带单位参数的消息登记到有限数组，领导者按数组实际长度分发参数化路径点，重复登记和敌方成员都不扩张队列。",
+      "tags": [
+        "array",
+        "message",
+        "waypoint",
+        "team",
+        "dedupe"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "squad_leader",
+        "squad_member"
+      ],
+      "files": [
+        "recipes/squad-message-protocol/rwmod.config.json",
+        "recipes/squad-message-protocol/mod/units/squad_leader.ini",
+        "recipes/squad-message-protocol/mod/units/squad_leader.template",
+        "recipes/squad-message-protocol/mod/units/squad_member.ini",
+        "recipes/squad-message-protocol/mod/units/squad_member.template",
+        "recipes/squad-message-protocol/tests/simulator/squad-message-protocol.rwsim.json"
+      ],
+      "scenario": "recipes/squad-message-protocol/tests/simulator/squad-message-protocol.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "transport-slot-feedback",
+      "title": "运输槽位成本回传与溢出清理",
+      "summary": "运输宿主在装载和移除事件中向载荷请求槽位成本，载荷以独立消息 Tag 回报；宿主聚合占用、弹出超限载荷，并在空舱时幂等归零。",
+      "tags": [
+        "transport",
+        "message",
+        "resource",
+        "slot-cost",
+        "feedback",
+        "overflow",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "slot_feedback_host",
+        "slot_feedback_payload",
+        "slot_feedback_decoy"
+      ],
+      "files": [
+        "recipes/transport-slot-feedback/rwmod.config.json",
+        "recipes/transport-slot-feedback/mod/units/slot_feedback_decoy.ini",
+        "recipes/transport-slot-feedback/mod/units/slot_feedback_decoy.template",
+        "recipes/transport-slot-feedback/mod/units/slot_feedback_host.ini",
+        "recipes/transport-slot-feedback/mod/units/slot_feedback_host.template",
+        "recipes/transport-slot-feedback/mod/units/slot_feedback_payload.ini",
+        "recipes/transport-slot-feedback/mod/units/slot_feedback_payload.template",
+        "recipes/transport-slot-feedback/tests/simulator/transport-slot-feedback.rwsim.json"
+      ],
+      "scenario": "recipes/transport-slot-feedback/tests/simulator/transport-slot-feedback.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "bounded-deck-draft",
+      "title": "有界牌库草拟与出生快照",
+      "summary": "以有限团队草拟预算解锁牌类，单位出生时快照团队等级并只应用一次；共享冷却通过请求 Memory 与队列动作保持有界。",
+      "tags": [
+        "deck",
+        "draft",
+        "team-resource",
+        "birth-snapshot",
+        "cooldown",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "deck_selector",
+        "deck_card_unit"
+      ],
+      "files": [
+        "recipes/bounded-deck-draft/rwmod.config.json",
+        "recipes/bounded-deck-draft/mod/units/deck_card_unit.ini",
+        "recipes/bounded-deck-draft/mod/units/deck_card_unit.template",
+        "recipes/bounded-deck-draft/mod/units/deck_selector.ini",
+        "recipes/bounded-deck-draft/mod/units/deck_selector.template",
+        "recipes/bounded-deck-draft/tests/simulator/bounded-deck-draft.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-deck-draft/tests/simulator/bounded-deck-draft.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "idempotent-team-stat-buff",
+      "title": "团队属性增益幂等物化",
+      "summary": "团队发布端以待提交/已提交资源和版本号发布增益，已有与新生单位按版本差分追赶，重复发布和跨队读取均保持幂等。",
+      "tags": [
+        "team-resource",
+        "buff",
+        "version",
+        "pending-commit",
+        "delta",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "buff_controller",
+        "buff_target"
+      ],
+      "files": [
+        "recipes/idempotent-team-stat-buff/rwmod.config.json",
+        "recipes/idempotent-team-stat-buff/mod/units/buff_controller.ini",
+        "recipes/idempotent-team-stat-buff/mod/units/buff_controller.template",
+        "recipes/idempotent-team-stat-buff/mod/units/buff_target.ini",
+        "recipes/idempotent-team-stat-buff/mod/units/buff_target.template",
+        "recipes/idempotent-team-stat-buff/tests/simulator/idempotent-team-stat-buff.rwsim.json"
+      ],
+      "scenario": "recipes/idempotent-team-stat-buff/tests/simulator/idempotent-team-stat-buff.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "death-triggered-expanding-wave",
+      "title": "死亡触发渐进范围波",
+      "summary": "死亡事件只打开一个隐藏 Turret，由单枚有限生命周期 Projectile 按时间轴扩大范围并在终端时刻结束，避免死亡递归。",
+      "tags": [
+        "death",
+        "turret",
+        "projectile",
+        "expanding-wave",
+        "timeline",
+        "bounded"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "wave_source",
+        "wave_target"
+      ],
+      "files": [
+        "recipes/death-triggered-expanding-wave/rwmod.config.json",
+        "recipes/death-triggered-expanding-wave/mod/units/wave_source.ini",
+        "recipes/death-triggered-expanding-wave/mod/units/wave_source.template",
+        "recipes/death-triggered-expanding-wave/mod/units/wave_target.ini",
+        "recipes/death-triggered-expanding-wave/mod/units/wave_target.template",
+        "recipes/death-triggered-expanding-wave/tests/simulator/death-triggered-expanding-wave.rwsim.json"
+      ],
+      "scenario": "recipes/death-triggered-expanding-wave/tests/simulator/death-triggered-expanding-wave.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "energy-gated-sustained-beam",
+      "title": "能量门控持续扫描光束",
+      "summary": "以能量库存和 NeedsToRechargeToFull 门控逐发扫描 Projectile；能量耗尽时锁定开火，充满后恢复，目标伤害入口保持单一。",
+      "tags": [
+        "energy",
+        "beam",
+        "turret",
+        "projectile",
+        "recharge",
+        "gate"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "beam_host",
+        "beam_target"
+      ],
+      "files": [
+        "recipes/energy-gated-sustained-beam/rwmod.config.json",
+        "recipes/energy-gated-sustained-beam/mod/units/beam_host.ini",
+        "recipes/energy-gated-sustained-beam/mod/units/beam_host.template",
+        "recipes/energy-gated-sustained-beam/mod/units/beam_target.ini",
+        "recipes/energy-gated-sustained-beam/mod/units/beam_target.template",
+        "recipes/energy-gated-sustained-beam/tests/simulator/energy-gated-sustained-beam.rwsim.json"
+      ],
+      "scenario": "recipes/energy-gated-sustained-beam/tests/simulator/energy-gated-sustained-beam.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "correlated-module-install",
+      "title": "关联请求的模块安装协议",
+      "summary": "工程师锁定提供者与安装目标，以请求者 Unit 和 requestId 贯穿响应、安装与 ACK；陈旧响应、无路由、空槽和超时均有幂等出口。",
+      "tags": [
+        "message",
+        "request-id",
+        "module",
+        "ack",
+        "timeout",
+        "concurrency"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "module_engineer",
+        "module_provider",
+        "module_target"
+      ],
+      "files": [
+        "recipes/correlated-module-install/rwmod.config.json",
+        "recipes/correlated-module-install/mod/units/module_engineer.ini",
+        "recipes/correlated-module-install/mod/units/module_engineer.template",
+        "recipes/correlated-module-install/mod/units/module_provider.ini",
+        "recipes/correlated-module-install/mod/units/module_provider.template",
+        "recipes/correlated-module-install/mod/units/module_target.ini",
+        "recipes/correlated-module-install/mod/units/module_target.template",
+        "recipes/correlated-module-install/tests/simulator/correlated-module-install.rwsim.json"
+      ],
+      "scenario": "recipes/correlated-module-install/tests/simulator/correlated-module-install.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "external-provider-queue-grace-refund",
+      "title": "外部供给队列宽限与退款",
+      "summary": "由同队、完成且在范围内的外部供给者维持主机队列；断供先进入可恢复宽限窗，持续断供才幂等退款并清空整队列。",
+      "tags": [
+        "queue",
+        "provider",
+        "grace-period",
+        "refund",
+        "range",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "queue_host",
+        "queue_provider"
+      ],
+      "files": [
+        "recipes/external-provider-queue-grace-refund/rwmod.config.json",
+        "recipes/external-provider-queue-grace-refund/mod/components/queue-host.template",
+        "recipes/external-provider-queue-grace-refund/mod/components/queue-provider.template",
+        "recipes/external-provider-queue-grace-refund/mod/units/queue_host.ini",
+        "recipes/external-provider-queue-grace-refund/mod/units/queue_provider.ini",
+        "recipes/external-provider-queue-grace-refund/tests/simulator/external-provider-queue-grace-refund.rwsim.json"
+      ],
+      "scenario": "recipes/external-provider-queue-grace-refund/tests/simulator/external-provider-queue-grace-refund.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "asymmetric-tier-resource-scheduler",
+      "title": "非对称多级资源调度器",
+      "summary": "把队伍资源钳制映射为 0..5 目标档位：上升一步到位，下降按固定步长收敛，显示层向下取整且跨队隔离。",
+      "tags": [
+        "resource",
+        "tier",
+        "scheduler",
+        "asymmetric",
+        "convergence",
+        "team-scope"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "tier_scheduler"
+      ],
+      "files": [
+        "recipes/asymmetric-tier-resource-scheduler/rwmod.config.json",
+        "recipes/asymmetric-tier-resource-scheduler/mod/units/tier_scheduler.ini",
+        "recipes/asymmetric-tier-resource-scheduler/mod/units/tier_scheduler.template",
+        "recipes/asymmetric-tier-resource-scheduler/tests/simulator/asymmetric-tier-resource-scheduler.rwsim.json"
+      ],
+      "scenario": "recipes/asymmetric-tier-resource-scheduler/tests/simulator/asymmetric-tier-resource-scheduler.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "team-doctrine-resistance-materialization",
+      "title": "团队流派抗性分类物化",
+      "summary": "控制器发布团队流派 Tag，已有与新生单位幂等物化互斥的本地伤害分类；攻击方 Projectile 只解释匹配分类并支持分级与重置。",
+      "tags": [
+        "team-tag",
+        "resistance",
+        "materialization",
+        "projectile-mutator",
+        "classification",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "doctrine_controller",
+        "doctrine_target",
+        "kinetic_attacker",
+        "energy_attacker"
+      ],
+      "files": [
+        "recipes/team-doctrine-resistance-materialization/rwmod.config.json",
+        "recipes/team-doctrine-resistance-materialization/mod/components/doctrine-controller.template",
+        "recipes/team-doctrine-resistance-materialization/mod/components/doctrine-target.template",
+        "recipes/team-doctrine-resistance-materialization/mod/components/energy-attacker.template",
+        "recipes/team-doctrine-resistance-materialization/mod/components/kinetic-attacker.template",
+        "recipes/team-doctrine-resistance-materialization/mod/units/doctrine_controller.ini",
+        "recipes/team-doctrine-resistance-materialization/mod/units/doctrine_target.ini",
+        "recipes/team-doctrine-resistance-materialization/mod/units/energy_attacker.ini",
+        "recipes/team-doctrine-resistance-materialization/mod/units/kinetic_attacker.ini",
+        "recipes/team-doctrine-resistance-materialization/tests/simulator/team-doctrine-resistance-materialization.rwsim.json"
+      ],
+      "scenario": "recipes/team-doctrine-resistance-materialization/tests/simulator/team-doctrine-resistance-materialization.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "cooperative-downed-revival",
+      "title": "协作倒地救援与后备复活",
+      "summary": "倒地实体按附近同队救援者人数分档推进进度，无人时衰减；阈值后按职业恢复，全队无人时消费一次性令牌并传送到同队复活点。",
+      "tags": [
+        "revival",
+        "spatial",
+        "progress",
+        "decay",
+        "conversion",
+        "team-scope",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "downed_alpha",
+        "downed_beta",
+        "revive_anchor",
+        "reviver",
+        "revived_alpha",
+        "revived_beta"
+      ],
+      "files": [
+        "recipes/cooperative-downed-revival/rwmod.config.json",
+        "recipes/cooperative-downed-revival/mod/units/downed_alpha.ini",
+        "recipes/cooperative-downed-revival/mod/units/downed_beta.ini",
+        "recipes/cooperative-downed-revival/mod/units/downed.template",
+        "recipes/cooperative-downed-revival/mod/units/revive_anchor.ini",
+        "recipes/cooperative-downed-revival/mod/units/revive_anchor.template",
+        "recipes/cooperative-downed-revival/mod/units/revived_alpha.ini",
+        "recipes/cooperative-downed-revival/mod/units/revived_beta.ini",
+        "recipes/cooperative-downed-revival/mod/units/revived.template",
+        "recipes/cooperative-downed-revival/mod/units/reviver.ini",
+        "recipes/cooperative-downed-revival/mod/units/reviver.template",
+        "recipes/cooperative-downed-revival/tests/simulator/cooperative-downed-revival.rwsim.json"
+      ],
+      "scenario": "recipes/cooperative-downed-revival/tests/simulator/cooperative-downed-revival.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "reserve-backed-respawn-budget",
+      "title": "预付共享预算的有界复活",
+      "summary": "回合开始把团队预付总池快照为当前预算；死亡事件先原子扣除固定正成本，成功后才物化复活体，使复活次数具有 floor(B/c) 紧界。",
+      "tags": [
+        "respawn",
+        "budget",
+        "team-resource",
+        "snapshot",
+        "death-event",
+        "atomicity",
+        "bounded"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "reserve_controller",
+        "reserve_consumer"
+      ],
+      "files": [
+        "recipes/reserve-backed-respawn-budget/rwmod.config.json",
+        "recipes/reserve-backed-respawn-budget/mod/units/reserve_consumer.ini",
+        "recipes/reserve-backed-respawn-budget/mod/units/reserve_consumer.template",
+        "recipes/reserve-backed-respawn-budget/mod/units/reserve_controller.ini",
+        "recipes/reserve-backed-respawn-budget/mod/units/reserve_controller.template",
+        "recipes/reserve-backed-respawn-budget/tests/simulator/reserve-backed-respawn-budget.rwsim.json"
+      ],
+      "scenario": "recipes/reserve-backed-respawn-budget/tests/simulator/reserve-backed-respawn-budget.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "swept-convex-hitbox",
+      "title": "有界凸四边形扫掠命中框",
+      "summary": "先用覆盖远端角的有界圆形粗筛收集最多四个目标，再以固定顺序四边叉积判定目标是否位于任意方向的凸四边形内部。",
+      "tags": [
+        "geometry",
+        "convex",
+        "cross-product",
+        "swept-hitbox",
+        "bounded-callback"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "convex_scanner",
+        "convex_probe"
+      ],
+      "files": [
+        "recipes/swept-convex-hitbox/rwmod.config.json",
+        "recipes/swept-convex-hitbox/mod/units/convex_scanner.ini",
+        "recipes/swept-convex-hitbox/mod/units/convex_scanner.template",
+        "recipes/swept-convex-hitbox/mod/units/convex_probe.ini",
+        "recipes/swept-convex-hitbox/mod/units/convex_probe.template",
+        "recipes/swept-convex-hitbox/tests/simulator/swept-convex-hitbox.rwsim.json"
+      ],
+      "scenario": "recipes/swept-convex-hitbox/tests/simulator/swept-convex-hitbox.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "sequenced-selection-token-handshake",
+      "title": "有界顺序选择令牌握手",
+      "summary": "调度器按 1、3、2、4 的固定序列广播 epoch 化令牌；持有者 ACK 后取消重传，最多四次重试并在缺席时确定失败。",
+      "tags": [
+        "selector",
+        "token",
+        "message",
+        "epoch",
+        "ack",
+        "retry",
+        "bounded"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "token_scheduler",
+        "token_selector"
+      ],
+      "files": [
+        "recipes/sequenced-selection-token-handshake/rwmod.config.json",
+        "recipes/sequenced-selection-token-handshake/mod/units/token_scheduler.ini",
+        "recipes/sequenced-selection-token-handshake/mod/units/token_scheduler.template",
+        "recipes/sequenced-selection-token-handshake/mod/units/token_selector.ini",
+        "recipes/sequenced-selection-token-handshake/mod/units/token_selector.template",
+        "recipes/sequenced-selection-token-handshake/tests/simulator/sequenced-selection-token-handshake.rwsim.json"
+      ],
+      "scenario": "recipes/sequenced-selection-token-handshake/tests/simulator/sequenced-selection-token-handshake.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "typed-damage-event-bus",
+      "title": "类型化伤害事件总线",
+      "summary": "消息显式携带物理、法术、真实伤害和来源；根事件最多分摊给两个节点，叶事件禁止再转发，并按实际 HP 损失回执统计。",
+      "tags": [
+        "damage",
+        "message",
+        "typed-event",
+        "sharing",
+        "resistance",
+        "receipt",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "damage_source",
+        "damage_node"
+      ],
+      "files": [
+        "recipes/typed-damage-event-bus/rwmod.config.json",
+        "recipes/typed-damage-event-bus/mod/units/damage_source.ini",
+        "recipes/typed-damage-event-bus/mod/units/damage_source.template",
+        "recipes/typed-damage-event-bus/mod/units/damage_node.ini",
+        "recipes/typed-damage-event-bus/mod/units/damage_node.template",
+        "recipes/typed-damage-event-bus/tests/simulator/typed-damage-event-bus.rwsim.json"
+      ],
+      "scenario": "recipes/typed-damage-event-bus/tests/simulator/typed-damage-event-bus.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "team-consensus-action-protocol",
+      "title": "团队共识行动协议",
+      "summary": "唯一协调者把三态选票按 epoch 隔离，以 2/3 严格多数、两秒超时、资金预留、Effect 回执和有界重试保证每轮最多一次执行与扣款。",
+      "tags": [
+        "consensus",
+        "vote",
+        "coordinator",
+        "epoch",
+        "reservation",
+        "receipt",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "consensus_coordinator",
+        "consensus_voter",
+        "consensus_executor"
+      ],
+      "files": [
+        "recipes/team-consensus-action-protocol/rwmod.config.json",
+        "recipes/team-consensus-action-protocol/mod/units/consensus_coordinator.ini",
+        "recipes/team-consensus-action-protocol/mod/units/consensus_coordinator.template",
+        "recipes/team-consensus-action-protocol/mod/units/consensus_executor.ini",
+        "recipes/team-consensus-action-protocol/mod/units/consensus_executor.template",
+        "recipes/team-consensus-action-protocol/mod/units/consensus_voter.ini",
+        "recipes/team-consensus-action-protocol/mod/units/consensus_voter.template",
+        "recipes/team-consensus-action-protocol/tests/simulator/team-consensus-action-protocol.rwsim.json"
+      ],
+      "scenario": "recipes/team-consensus-action-protocol/tests/simulator/team-consensus-action-protocol.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "neutral-carrier-possession",
+      "title": "中立单槽端口式附身",
+      "summary": "每个宿主附件创建一个中立单槽 Carrier，以显式 sessionId 协调装载、竞争、回城、父死、换队和手动退出；父链失效也进入同一幂等清理。",
+      "tags": [
+        "attachment",
+        "transport",
+        "neutral-carrier",
+        "possession",
+        "session",
+        "cleanup",
+        "team-scope"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "possession_host",
+        "neutral_possession_carrier",
+        "possession_actor"
+      ],
+      "files": [
+        "recipes/neutral-carrier-possession/rwmod.config.json",
+        "recipes/neutral-carrier-possession/mod/units/neutral_possession_carrier.ini",
+        "recipes/neutral-carrier-possession/mod/units/neutral_possession_carrier.template",
+        "recipes/neutral-carrier-possession/mod/units/possession_actor.ini",
+        "recipes/neutral-carrier-possession/mod/units/possession_actor.template",
+        "recipes/neutral-carrier-possession/mod/units/possession_host.ini",
+        "recipes/neutral-carrier-possession/mod/units/possession_host.template",
+        "recipes/neutral-carrier-possession/mod/units/possession_land_probe.ini",
+        "recipes/neutral-carrier-possession/mod/units/possession_land_probe.template",
+        "recipes/neutral-carrier-possession/mod/units/possession_wrong_tag.ini",
+        "recipes/neutral-carrier-possession/tests/simulator/neutral-carrier-possession.rwsim.json"
+      ],
+      "scenario": "recipes/neutral-carrier-possession/tests/simulator/neutral-carrier-possession.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "externally-armed-staggered-hazard",
+      "title": "外部武装的错峰危险物",
+      "summary": "外部同队广播按 epoch 幂等武装危险物，延迟由距离钳制为 0..1 秒；每个实例只结算一次并在三秒硬上限内删除。",
+      "tags": [
+        "hazard",
+        "message",
+        "arming",
+        "distance-delay",
+        "epoch",
+        "bounded-lifetime",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "hazard_emitter",
+        "stagger_hazard",
+        "hazard_target"
+      ],
+      "files": [
+        "recipes/externally-armed-staggered-hazard/rwmod.config.json",
+        "recipes/externally-armed-staggered-hazard/mod/units/hazard_emitter.ini",
+        "recipes/externally-armed-staggered-hazard/mod/units/hazard_emitter.template",
+        "recipes/externally-armed-staggered-hazard/mod/units/hazard_target.ini",
+        "recipes/externally-armed-staggered-hazard/mod/units/hazard_target.template",
+        "recipes/externally-armed-staggered-hazard/mod/units/stagger_hazard.ini",
+        "recipes/externally-armed-staggered-hazard/mod/units/stagger_hazard.template",
+        "recipes/externally-armed-staggered-hazard/tests/simulator/externally-armed-staggered-hazard.rwsim.json"
+      ],
+      "scenario": "recipes/externally-armed-staggered-hazard/tests/simulator/externally-armed-staggered-hazard.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "map-edge-sweeping-hazard",
+      "title": "地图边界回收的移动危险带",
+      "summary": "固定方向移动的危险带按半秒周期最多处理三个目标，前探点越界即删除，五秒硬寿命兜底；预警 Effect 根叶显式声明迷雾与屏外策略。",
+      "tags": [
+        "hazard",
+        "map-edge",
+        "periodic-query",
+        "effect-chain",
+        "fog",
+        "offscreen",
+        "bounded-lifetime"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "map_sweep_hazard",
+        "map_sweep_target"
+      ],
+      "files": [
+        "recipes/map-edge-sweeping-hazard/rwmod.config.json",
+        "recipes/map-edge-sweeping-hazard/mod/units/map_sweep_hazard.ini",
+        "recipes/map-edge-sweeping-hazard/mod/units/map_sweep_hazard.template",
+        "recipes/map-edge-sweeping-hazard/mod/units/map_sweep_target.ini",
+        "recipes/map-edge-sweeping-hazard/mod/units/map_sweep_target.template",
+        "recipes/map-edge-sweeping-hazard/tests/simulator/map-edge-sweeping-hazard.rwsim.json"
+      ],
+      "scenario": "recipes/map-edge-sweeping-hazard/tests/simulator/map-edge-sweeping-hazard.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "parent-scoped-quota-tier-morph",
+      "title": "父作用域配额分层转型",
+      "summary": "父实体按 epoch 初始化互斥的低/高档令牌；子体创建时快照分类值并向精确父体请求，成功领取后才转型，重复请求、父死和跨父竞争均有确定性出口。",
+      "tags": [
+        "parent-scope",
+        "quota",
+        "tier",
+        "morph",
+        "epoch",
+        "message",
+        "idempotence"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "quota_parent",
+        "quota_child_low",
+        "quota_child_high"
+      ],
+      "files": [
+        "recipes/parent-scoped-quota-tier-morph/rwmod.config.json",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_parent.ini",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_parent.template",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_child_low.ini",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_child_low.template",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_child_high.ini",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_child_high.template",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_morph_low.ini",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_morph_low.template",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_morph_high.ini",
+        "recipes/parent-scoped-quota-tier-morph/mod/units/quota_morph_high.template",
+        "recipes/parent-scoped-quota-tier-morph/tests/simulator/parent-scoped-quota-tier-morph.rwsim.json"
+      ],
+      "scenario": "recipes/parent-scoped-quota-tier-morph/tests/simulator/parent-scoped-quota-tier-morph.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "round-phase-baton",
+      "title": "回合阶段短命交棒",
+      "summary": "初始化、活动、结算三个短命阶段体按 epoch 交棒；正常请求与超时共享 transitioning 守卫，同 Tick 竞争只允许一次转移，完成后旧请求不会复活阶段。",
+      "tags": [
+        "phase",
+        "baton",
+        "epoch",
+        "timeout",
+        "transition",
+        "idempotence",
+        "team-scope"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "phase_init",
+        "phase_active",
+        "phase_settle",
+        "phase_probe"
+      ],
+      "files": [
+        "recipes/round-phase-baton/rwmod.config.json",
+        "recipes/round-phase-baton/mod/units/phase_init.ini",
+        "recipes/round-phase-baton/mod/units/phase_init.template",
+        "recipes/round-phase-baton/mod/units/phase_active.ini",
+        "recipes/round-phase-baton/mod/units/phase_active.template",
+        "recipes/round-phase-baton/mod/units/phase_settle.ini",
+        "recipes/round-phase-baton/mod/units/phase_settle.template",
+        "recipes/round-phase-baton/mod/units/phase_probe.ini",
+        "recipes/round-phase-baton/mod/units/phase_probe.template",
+        "recipes/round-phase-baton/tests/simulator/round-phase-baton.rwsim.json"
+      ],
+      "scenario": "recipes/round-phase-baton/tests/simulator/round-phase-baton.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "bounded-ordered-slot-allocation",
+      "title": "有界顺序槽分配",
+      "summary": "分配器对三个槽位按 1、2、3 顺序探测并在首次成功后停止；满槽只返回失败，释放后按序回填，载荷重复请求不重占，分配器死亡可清理孤儿引用。",
+      "tags": [
+        "slot",
+        "allocation",
+        "ordered",
+        "reservation",
+        "release",
+        "orphan",
+        "bounded"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "slot_allocator",
+        "slot_payload"
+      ],
+      "files": [
+        "recipes/bounded-ordered-slot-allocation/rwmod.config.json",
+        "recipes/bounded-ordered-slot-allocation/mod/units/slot_allocator.ini",
+        "recipes/bounded-ordered-slot-allocation/mod/units/slot_allocator.template",
+        "recipes/bounded-ordered-slot-allocation/mod/units/slot_payload.ini",
+        "recipes/bounded-ordered-slot-allocation/mod/units/slot_payload.template",
+        "recipes/bounded-ordered-slot-allocation/tests/simulator/bounded-ordered-slot-allocation.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-ordered-slot-allocation/tests/simulator/bounded-ordered-slot-allocation.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "scenario.spawn",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "bounded-array-processing",
+      "title": "有界数组处理",
+      "summary": "在 n≤100 下完成零值筛选、升序排序与极值选择，最坏 n²≤10000 次比较，并提供显式清理路径。",
+      "tags": [
+        "array",
+        "sort",
+        "filter",
+        "extreme",
+        "bounded",
+        "cleanup"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "bounded_array_processor"
+      ],
+      "files": [
+        "recipes/bounded-array-processing/rwmod.config.json",
+        "recipes/bounded-array-processing/mod/units/base.template",
+        "recipes/bounded-array-processing/mod/units/array_processor.ini",
+        "recipes/bounded-array-processing/tests/simulator/bounded-array-processing.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-array-processing/tests/simulator/bounded-array-processing.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "memory.number[]",
+        "scenario.query"
+      ]
+    },
+    {
+      "id": "bounded-multi-target-fire-control",
+      "title": "有界多目标火控",
+      "summary": "五炮口对五候选执行至多 25 次匹配，去除死亡、离场、重复与同队目标，并保持跨队状态隔离。",
+      "tags": [
+        "turret",
+        "targeting",
+        "unit[]",
+        "bounded",
+        "dedupe",
+        "team-isolation"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "bounded_fire_controller",
+        "bounded_fire_target"
+      ],
+      "files": [
+        "recipes/bounded-multi-target-fire-control/rwmod.config.json",
+        "recipes/bounded-multi-target-fire-control/mod/units/base.template",
+        "recipes/bounded-multi-target-fire-control/mod/units/fire_controller.ini",
+        "recipes/bounded-multi-target-fire-control/mod/units/fire_target.ini",
+        "recipes/bounded-multi-target-fire-control/tests/simulator/bounded-multi-target-fire-control.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-multi-target-fire-control/tests/simulator/bounded-multi-target-fire-control.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "memory.unit[]",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "action-keypad-state-machine",
+      "title": "Action 键盘状态机",
+      "summary": "每个操作数限制三位，以 Memory 状态覆盖四则运算、除零、清空与存取，完整计算最多八个输入步骤。",
+      "tags": [
+        "action",
+        "keypad",
+        "state-machine",
+        "memory",
+        "arithmetic",
+        "divide-zero"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "action_keypad_state_machine"
+      ],
+      "files": [
+        "recipes/action-keypad-state-machine/rwmod.config.json",
+        "recipes/action-keypad-state-machine/mod/units/base.template",
+        "recipes/action-keypad-state-machine/mod/units/keypad.ini",
+        "recipes/action-keypad-state-machine/tests/simulator/action-keypad-state-machine.rwsim.json"
+      ],
+      "scenario": "recipes/action-keypad-state-machine/tests/simulator/action-keypad-state-machine.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "memory.string",
+        "scenario.mutation"
+      ]
+    },
+    {
+      "id": "bounded-grid-safe-placement",
+      "title": "有界网格首击安全选位",
+      "summary": "在 N≤64 的矩形网格中先观察首击和雷数，自适应保留九宫格或首击本格，再以活动前缀交换删除完成无放回随机选位。",
+      "tags": [
+        "grid",
+        "adaptive",
+        "random",
+        "without-replacement",
+        "safety",
+        "bounded"
+      ],
+      "complexity": "complex",
+      "entryUnits": [
+        "bounded_grid_placer"
+      ],
+      "files": [
+        "recipes/bounded-grid-safe-placement/rwmod.config.json",
+        "recipes/bounded-grid-safe-placement/mod/units/grid_placer.template",
+        "recipes/bounded-grid-safe-placement/mod/units/grid_placer.ini",
+        "recipes/bounded-grid-safe-placement/tests/simulator/bounded-grid-safe-placement.rwsim.json"
+      ],
+      "scenario": "recipes/bounded-grid-safe-placement/tests/simulator/bounded-grid-safe-placement.rwsim.json",
+      "requires": [
+        "SHARED:blank.png",
+        "memory.number[]",
+        "logic.rnd",
+        "scenario.mutation"
+      ]
+    }
+  ]
+}

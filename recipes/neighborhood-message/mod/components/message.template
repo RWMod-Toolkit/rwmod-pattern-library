@@ -1,0 +1,33 @@
+[core]
+mass:80
+maxHp:100
+price:0
+radius:9
+tags:message_node
+defineUnitMemory:bool messageHandled, number messageHits
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:0.5
+
+[attack]
+canAttack:false
+
+[action_sendNoise]
+text:发送无效消息
+sendMessageTo:nearestUnit(withinRange=80,withTag='message_listener',relation='ally')
+sendMessageWithTags:message_noise
+
+[action_sendPing]
+text:发送邻域消息
+sendMessageTo:nearestUnit(withinRange=80,withTag='message_listener',relation='ally')
+sendMessageWithTags:message_ping
+
+[hiddenAction_receiveMessage]
+autoTriggerOnEvent:newMessage(withTag='message_ping')
+requireConditional:if not memory.messageHandled
+setUnitMemory:messageHandled=true,messageHits=memory.messageHits+1
+temporarilyAddTags:message_seen

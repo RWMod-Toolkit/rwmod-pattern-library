@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "name": "自主出击返航补充",
+  "seed": 97,
+  "steps": [
+    { "type": "spawn", "unitType": "sortie_carrier", "teamId": 0, "x": 100, "y": 100, "alias": "carrier" },
+    { "type": "spawn", "unitType": "sortie_drone", "teamId": 0, "x": 102, "y": 100, "alias": "drone" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "setUnitProperty", "unitId": { "alias": "drone" }, "property": "energy", "value": 0 } },
+    { "type": "wait", "ticks": 240 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "carrier" }, "expression": "memory.returnCount==1" }, "message": "载体收到一次返航消息" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "carrier" }, "expression": "self.numberOfAttachedUnits(withTag='sortie_drone',greaterThan=0)" }, "message": "返航无人机已重新挂载" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "drone" }, "expression": "self.hasParent()" }, "message": "无人机具有父载体" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "drone" }, "expression": "self.energy(greaterThan=0)" }, "message": "无人机已在父载体内补充能量" }
+  ]
+}

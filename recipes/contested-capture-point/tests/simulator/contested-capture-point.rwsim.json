@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "name": "争夺占领点推进、争夺与交接",
+  "seed": 173,
+  "steps": [
+    { "type": "spawn", "unitType": "capture_point", "teamId": 1, "x": 100, "y": 100, "alias": "point" },
+    { "type": "spawn", "unitType": "capture_agent", "teamId": 0, "x": 120, "y": 100, "alias": "ownerAgent" },
+    { "type": "wait", "ticks": 12 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "point" }, "expression": "self.teamId==0 and memory.captureProgress==4 and memory.ownerChanges==1 and self.resource.capture_income>0" }, "message": "空点切换到首个占领队伍，进度封顶后开始生成资源" },
+    { "type": "spawn", "unitType": "capture_agent", "teamId": 1, "x": 110, "y": 100, "alias": "challenger" },
+    { "type": "wait", "ticks": 4 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "point" }, "expression": "self.teamId==0 and memory.captureProgress==4 and memory.ownerChanges==1" }, "message": "双方人数相等时保持当前进度和归属" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "ownerAgent" }] } },
+    { "type": "wait", "ticks": 10 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "point" }, "expression": "self.teamId==1 and memory.captureProgress>0 and memory.ownerChanges==2" }, "message": "原占领者离开后进度回退到零，再交接给挑战队伍" }
+  ]
+}

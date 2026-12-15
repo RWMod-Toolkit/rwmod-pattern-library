@@ -1,0 +1,34 @@
+[core]
+dont_load:true
+mass:80
+maxHp:100
+price:0
+radius:9
+tags:spread_tile
+defineUnitMemory:number stage, number spreadCount
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[decal_active]
+image:SHARED:blank.png
+layer:beforeBody
+isVisible:if memory.stage>0
+
+[hiddenAction_receiveSpread]
+autoTriggerOnEvent:newMessage(withTag='spread_step')
+requireConditional:if memory.stage==0
+setUnitMemory:stage=1,spreadCount=memory.spreadCount+1
+temporarilyRemoveTags:spread_tile
+temporarilyAddTags:spread_active
+alsoTriggerAction:forwardSpread
+
+[hiddenAction_forwardSpread]
+sendMessageTo:nearestUnit(withinRange=35,withTag='spread_tile',relation='ally')
+sendMessageWithTags:spread_step

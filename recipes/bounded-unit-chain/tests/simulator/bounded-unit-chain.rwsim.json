@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "name": "三节点有界附件链与断链角色恢复",
+  "seed": 167,
+  "steps": [
+    { "type": "spawn", "unitType": "chain_observer", "teamId": 0, "x": 60, "y": 100, "alias": "observer" },
+    { "type": "spawn", "unitType": "chain_head", "teamId": 0, "x": 100, "y": 100, "alias": "primaryHead" },
+    { "type": "wait", "ticks": 5 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "numberOfUnitsInTeam(withTag='chain_head')==1 and numberOfUnitsInTeam(withTag='chain_segment')==1 and numberOfUnitsInTeam(withTag='chain_tail')==1 and numberOfUnitsInTeam(withTag='chain_recovered')==0" }, "message": "每个链头只形成一个头、一个链节和一个终端尾" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "primaryHead" }, "actionName": "unloadSegment" } },
+    { "type": "wait", "ticks": 5 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "numberOfUnitsInTeam(withTag='chain_head')==1 and numberOfUnitsInTeam(withTag='chain_segment')==1 and numberOfUnitsInTeam(withTag='chain_tail')==1 and numberOfUnitsInTeam(withTag='chain_recovered')==1" }, "message": "链节脱离父级后只标记一次恢复角色，终端尾仍保持唯一" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "primaryHead" }, "actionName": "unloadSegment" } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "numberOfUnitsInTeam(withTag='chain_segment')==1 and numberOfUnitsInTeam(withTag='chain_tail')==1 and numberOfUnitsInTeam(withTag='chain_recovered')==1" }, "message": "重复释放空槽不会复制链节、终端尾或恢复角色" },
+    { "type": "spawn", "unitType": "chain_head", "teamId": 0, "x": 180, "y": 100, "alias": "disposableHead" },
+    { "type": "wait", "ticks": 5 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "numberOfUnitsInTeam(withTag='chain_head')==2 and numberOfUnitsInTeam(withTag='chain_segment')==2 and numberOfUnitsInTeam(withTag='chain_tail')==2" }, "message": "第二个链头也只增加一个固定三节点闭包" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "disposableHead" }] } },
+    { "type": "wait", "ticks": 5 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "numberOfUnitsInTeam(withTag='chain_head')==1 and numberOfUnitsInTeam(withTag='chain_segment')==1 and numberOfUnitsInTeam(withTag='chain_tail')==1 and numberOfUnitsInTeam(withTag='chain_recovered')==1" }, "message": "未断开的链头死亡后，其链节和终端尾不会留下孤儿" }
+  ]
+}

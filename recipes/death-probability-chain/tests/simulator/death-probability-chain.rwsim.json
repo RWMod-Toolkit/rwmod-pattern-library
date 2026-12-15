@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "name": "死亡概率分支与观察者",
+  "seed": 103,
+  "steps": [
+    { "type": "spawn", "unitType": "death_observer", "teamId": 0, "x": 100, "y": 100, "alias": "observer" },
+    { "type": "spawn", "unitType": "death_seed", "teamId": 0, "x": 115, "y": 100, "alias": "seed" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "seed" }] } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "memory.deathEvents==1 and numberOfUnitsInTeam(withTag='death_branch',withinRange=100)==1" }, "message": "死亡只广播一次且递减概率池恰好产生一个分支" }
+  ]
+}

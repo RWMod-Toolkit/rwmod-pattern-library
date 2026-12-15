@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "name": "单结果盲盒复位",
+  "seed": 53,
+  "variables": {
+    "boxSpawn": { "type": "json", "value": null },
+    "firstOpen": { "type": "json", "value": null },
+    "resetResult": { "type": "json", "value": null },
+    "secondOpen": { "type": "json", "value": null }
+  },
+  "steps": [
+    { "type": "spawn", "unitType": "blind_box", "teamId": 0, "x": 100, "y": 100, "alias": "box", "bind": "boxSpawn" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "box" }, "resourceName": "ticket", "operation": "set", "value": 2 } },
+    { "type": "mutation", "bind": "firstOpen", "mutation": { "kind": "triggerAction", "unitId": { "alias": "box" }, "actionName": "openBox" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "box" }, "expression": "memory.rewardIndex>=1 and memory.rewardIndex<=3 and memory.rewardCount==1 and self.resource.scrap+self.resource.supply+self.resource.signal==1" }, "message": "每次抽取恰好一个有界结果" },
+    { "type": "mutation", "bind": "resetResult", "mutation": { "kind": "triggerAction", "unitId": { "alias": "box" }, "actionName": "resetBox" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "box" }, "expression": "memory.opened==false and memory.rewardIndex==0 and memory.rewardCount==0" }, "message": "抽取状态已经复位" },
+    { "type": "mutation", "bind": "secondOpen", "mutation": { "kind": "triggerAction", "unitId": { "alias": "box" }, "actionName": "openBox" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "box" }, "expression": "memory.rewardCount==1 and self.resource.scrap+self.resource.supply+self.resource.signal==2" }, "message": "复位后第二次仍只增加一个结果" }
+  ]
+}

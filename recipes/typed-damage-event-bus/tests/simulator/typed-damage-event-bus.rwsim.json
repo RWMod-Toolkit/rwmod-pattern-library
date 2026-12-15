@@ -1,0 +1,346 @@
+{
+  "schemaVersion": "1.0",
+  "name": "显式来源的一跳类型化伤害总线",
+  "seed": 293,
+  "steps": [
+    {
+      "type": "spawn",
+      "unitType": "damage_source",
+      "teamId": 0,
+      "x": 100,
+      "y": 100,
+      "alias": "source"
+    },
+    {
+      "type": "spawn",
+      "unitType": "damage_node",
+      "teamId": 1,
+      "x": 120,
+      "y": 100,
+      "alias": "root"
+    },
+    {
+      "type": "spawn",
+      "unitType": "damage_node",
+      "teamId": 1,
+      "x": 140,
+      "y": 90,
+      "alias": "sharerA"
+    },
+    {
+      "type": "spawn",
+      "unitType": "damage_node",
+      "teamId": 1,
+      "x": 140,
+      "y": 110,
+      "alias": "sharerB"
+    },
+    {
+      "type": "spawn",
+      "unitType": "damage_source",
+      "teamId": 0,
+      "x": 400,
+      "y": 100,
+      "alias": "soloSource"
+    },
+    {
+      "type": "spawn",
+      "unitType": "damage_node",
+      "teamId": 1,
+      "x": 420,
+      "y": 100,
+      "alias": "soloRoot"
+    },
+    {
+      "type": "wait",
+      "ticks": 1
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "unitTag",
+        "unitId": {
+          "alias": "root"
+        },
+        "operation": "add",
+        "tag": "damage_root"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "unitTag",
+        "unitId": {
+          "alias": "soloRoot"
+        },
+        "operation": "add",
+        "tag": "damage_root"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "unitTag",
+        "unitId": {
+          "alias": "sharerA"
+        },
+        "operation": "add",
+        "tag": "damage_sharer"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "unitTag",
+        "unitId": {
+          "alias": "sharerB"
+        },
+        "operation": "add",
+        "tag": "damage_sharer"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "source"
+        },
+        "memoryName": "physical",
+        "operation": "set",
+        "value": 40
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "source"
+        },
+        "memoryName": "magic",
+        "operation": "set",
+        "value": 20
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "source"
+        },
+        "memoryName": "trueDamage",
+        "operation": "set",
+        "value": 20
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "soloSource"
+        },
+        "memoryName": "physical",
+        "operation": "set",
+        "value": 40
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "soloSource"
+        },
+        "memoryName": "magic",
+        "operation": "set",
+        "value": 20
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "soloSource"
+        },
+        "memoryName": "trueDamage",
+        "operation": "set",
+        "value": 20
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "soloRoot"
+        },
+        "memoryName": "physicalResistance",
+        "operation": "set",
+        "value": 100
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "soloRoot"
+        },
+        "memoryName": "magicResistance",
+        "operation": "set",
+        "value": 100
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "source"
+        },
+        "actionName": "sendDamage"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "soloSource"
+        },
+        "actionName": "sendDamage"
+      }
+    },
+    {
+      "type": "wait",
+      "ticks": 5
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "root"
+        },
+        "expression": "self.hp==160 and memory.shareCount==2 and memory.events==1 and memory.forwarded==false"
+      },
+      "message": "根目标保留一半请求并显式记录两名分摊者"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "sharerA"
+        },
+        "expression": "self.hp==180 and memory.events==1 and memory.forwarded==true"
+      },
+      "message": "第一分摊者只处理一跳的四分之一请求"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "sharerB"
+        },
+        "expression": "self.hp==180 and memory.events==1 and memory.forwarded==true"
+      },
+      "message": "第二分摊者只处理一跳的四分之一请求"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "source"
+        },
+        "expression": "memory.receipts==3 and memory.totalApplied==80"
+      },
+      "message": "零抗性时根与两叶的实际损失守恒为八十"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "soloRoot"
+        },
+        "expression": "self.hp==150 and memory.shareCount==0 and memory.events==1"
+      },
+      "message": "物理和法术各减半而真实伤害直通"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "soloSource"
+        },
+        "expression": "memory.receipts==1 and memory.totalApplied==50"
+      },
+      "message": "单目标类型化结算回执记录实际损失"
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "source"
+        },
+        "actionName": "resendDamage"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "soloSource"
+        },
+        "actionName": "resendDamage"
+      }
+    },
+    {
+      "type": "wait",
+      "ticks": 5
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "source"
+        },
+        "expression": "memory.receipts==3 and memory.totalApplied==80"
+      },
+      "message": "重复 eventId 不再次结算或回执"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "root"
+        },
+        "expression": "self.hp==160 and memory.events==1"
+      },
+      "message": "根目标对重复事件幂等"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "sharerA"
+        },
+        "expression": "self.hp==180 and memory.events==1"
+      },
+      "message": "转发叶对重复事件幂等"
+    }
+  ]
+}

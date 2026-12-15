@@ -1,0 +1,37 @@
+[resource_module_slots]
+hidden:false
+
+[core]
+dont_load:true
+mass:30
+maxHp:120
+price:0
+radius:8
+tags:module_target
+
+defineUnitMemory:number installedCode, number lastRequestId, number installs, number rejectedInstalls
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_install]
+autoTriggerOnEvent:newMessage(withTag='module_install')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if self.resource(type='module_slots',greaterThan=0) and eventData(name='requester',type='unit')!=nullUnit and eventData(name='requestId',type='number')>memory.lastRequestId and eventData(name='moduleCode',type='number')>0 and eventData(name='moduleCode',type='number')<3
+setResourcesWithLogic:module_slots=max(0,self.resource(type='module_slots')-1)
+setUnitMemory:installedCode=eventData(name='moduleCode',type='number'),lastRequestId=eventData(name='requestId',type='number'),installs=memory.installs+1
+sendMessageTo:eventData(name='requester',type='unit')
+sendMessageWithTags:module_ack
+sendMessageWithData:requestId=eventData(name='requestId',type='number')
+
+[hiddenAction_rejectInstall]
+autoTriggerOnEvent:newMessage(withTag='module_install')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if (self.resource(type='module_slots',lessThan=1) and eventData(name='requestId',type='number')>memory.lastRequestId) or eventData(name='moduleCode',type='number')<1 or eventData(name='moduleCode',type='number')>2
+setUnitMemory:rejectedInstalls=memory.rejectedInstalls+1

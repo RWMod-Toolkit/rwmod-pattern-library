@@ -1,0 +1,56 @@
+# Agent 配方：矩形网格限制为 N<=64；先观察首击与雷数，再选择 9 格邻域或 1 格本格安全策略。
+[core]
+dont_load:true
+mass:40
+maxHp:100
+price:0
+radius:8
+tags:bounded_grid_placer
+defineUnitMemory:number[] candidatePool, number[] mineCells, number requested, number runActive, number boardCells, number boardWidth, number mineCount, number firstCell, number safePolicy, number selectedIndex, number activeCount, number initialAvailable, number safeReserved, number candidateChecks, number picks, number safeViolations, number completed, number rejected, number generations, number invariantFailures
+autoTriggerCooldownTime:0.1s
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_acceptRequest]
+autoTrigger:if memory.requested==1 and memory.runActive==0 and memory.boardCells>=2 and memory.boardCells<=64 and memory.boardWidth>=1 and memory.boardWidth<=memory.boardCells and int(memory.boardCells/memory.boardWidth)*memory.boardWidth==memory.boardCells and memory.mineCount>=1 and memory.mineCount<memory.boardCells and memory.firstCell>=1 and memory.firstCell<=memory.boardCells
+requireConditional:if memory.requested==1 and memory.runActive==0 and memory.boardCells>=2 and memory.boardCells<=64 and memory.boardWidth>=1 and memory.boardWidth<=memory.boardCells and int(memory.boardCells/memory.boardWidth)*memory.boardWidth==memory.boardCells and memory.mineCount>=1 and memory.mineCount<memory.boardCells and memory.firstCell>=1 and memory.firstCell<=memory.boardCells
+setUnitMemory:requested=0,runActive=1,safePolicy=select(memory.boardCells-memory.mineCount>8,9,1),candidatePool=null,mineCells=null,selectedIndex=0,activeCount=0,initialAvailable=0,safeReserved=0,candidateChecks=0,picks=0,safeViolations=0,completed=0,invariantFailures=0
+alsoTriggerAction:visitCandidate,collectCandidate,kickoffDraw
+alsoTriggerActionRepeat:memory.boardCells
+
+[hiddenAction_rejectRequest]
+autoTrigger:if memory.requested==1 and (memory.runActive!=0 or memory.boardCells<2 or memory.boardCells>64 or memory.boardWidth<1 or memory.boardWidth>memory.boardCells or int(memory.boardCells/memory.boardWidth)*memory.boardWidth!=memory.boardCells or memory.mineCount<1 or memory.mineCount>=memory.boardCells or memory.firstCell<1 or memory.firstCell>memory.boardCells)
+requireConditional:if memory.requested==1 and (memory.runActive!=0 or memory.boardCells<2 or memory.boardCells>64 or memory.boardWidth<1 or memory.boardWidth>memory.boardCells or int(memory.boardCells/memory.boardWidth)*memory.boardWidth!=memory.boardCells or memory.mineCount<1 or memory.mineCount>=memory.boardCells or memory.firstCell<1 or memory.firstCell>memory.boardCells)
+setUnitMemory:requested=0,rejected=memory.rejected+1
+
+[hiddenAction_visitCandidate]
+setUnitMemory:candidateChecks=memory.candidateChecks+1
+
+[hiddenAction_collectCandidate]
+requireConditional:if (memory.safePolicy==1 and index+1!=memory.firstCell) or (memory.safePolicy==9 and (int(index/memory.boardWidth)<(int((memory.firstCell-1)/memory.boardWidth)-1) or int(index/memory.boardWidth)>(int((memory.firstCell-1)/memory.boardWidth)+1) or (index%memory.boardWidth)<(((memory.firstCell-1)%memory.boardWidth)-1) or (index%memory.boardWidth)>(((memory.firstCell-1)%memory.boardWidth)+1)))
+setUnitMemory:candidatePool[memory.activeCount]=index+1,activeCount=memory.activeCount+1
+
+[hiddenAction_kickoffDraw]
+requireConditional:if index+1==memory.boardCells and memory.activeCount>=memory.mineCount
+setUnitMemory:initialAvailable=memory.activeCount,safeReserved=memory.boardCells-memory.activeCount
+alsoTriggerAction:chooseMine
+alsoTriggerActionRepeat:memory.mineCount
+
+[hiddenAction_chooseMine]
+setUnitMemory:selectedIndex=int(rnd(0,memory.activeCount))
+alsoTriggerAction:commitMine
+
+[hiddenAction_commitMine]
+setUnitMemory:mineCells[memory.picks]=memory.candidatePool[memory.selectedIndex],safeViolations=memory.safeViolations+select(memory.candidatePool[memory.selectedIndex]==memory.firstCell or (memory.safePolicy==9 and int((memory.candidatePool[memory.selectedIndex]-1)/memory.boardWidth)>=(int((memory.firstCell-1)/memory.boardWidth)-1) and int((memory.candidatePool[memory.selectedIndex]-1)/memory.boardWidth)<=(int((memory.firstCell-1)/memory.boardWidth)+1) and ((memory.candidatePool[memory.selectedIndex]-1)%memory.boardWidth)>=(((memory.firstCell-1)%memory.boardWidth)-1) and ((memory.candidatePool[memory.selectedIndex]-1)%memory.boardWidth)<=(((memory.firstCell-1)%memory.boardWidth)+1)),1,0),candidatePool[memory.selectedIndex]=memory.candidatePool[(memory.activeCount-1)],activeCount=memory.activeCount-1,picks=memory.picks+1
+alsoTriggerAction:finishRun
+
+[hiddenAction_finishRun]
+requireConditional:if memory.picks==memory.mineCount
+setUnitMemory:runActive=0,completed=1,generations=memory.generations+1,invariantFailures=memory.invariantFailures+select(memory.safeViolations!=0 or memory.activeCount!=memory.initialAvailable-memory.mineCount or memory.mineCells.length!=memory.mineCount,1,0)

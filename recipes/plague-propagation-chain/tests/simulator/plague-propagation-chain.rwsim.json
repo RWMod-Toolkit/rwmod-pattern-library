@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "name": "有限感染与终端幼虫链",
+  "seed": 157,
+  "steps": [
+    { "type": "spawn", "unitType": "plague_source", "teamId": 0, "x": 100, "y": 100, "alias": "source" },
+    { "type": "spawn", "unitType": "plague_host", "teamId": 1, "x": 140, "y": 100, "alias": "infectedHost" },
+    { "type": "spawn", "unitType": "plague_host", "teamId": 1, "x": 260, "y": 100, "alias": "untouchedHost" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "source" }, "resourceName": "shot", "operation": "set", "value": 1 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "source" }], "targetUnitId": { "alias": "infectedHost" } } },
+    { "type": "wait", "ticks": 30 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "infectedHost" }, "expression": "self.resource.plague==2 and self.tags(includes='infected') and memory.infections==1" }, "message": "带标签投射物命中后资源进入感染阈值且只切换一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "untouchedHost" }, "expression": "self.resource.plague==0 and not self.tags(includes='infected')" }, "message": "未命中的单位不进入感染状态" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "infectedHost" }] } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "source" }, "expression": "numberOfUnitsInEnemyTeam(withTag='plague_larva',withinRange=200)>0" }, "deadlineTick": 80 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "source" }, "expression": "numberOfUnitsInEnemyTeam(withTag='plague_larva',withinRange=200)==1 and numberOfUnitsInEnemyTeam(withTag='plague_host',withinRange=200)==1" }, "message": "感染目标死亡后只生成一个终端幼虫" },
+    { "type": "wait", "ticks": 40 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "untouchedHost" }, "expression": "self.resource.plague==0 and not self.tags(includes='infected')" }, "message": "终端幼虫不会继续跨代传播" },
+    { "type": "wait", "ticks": 80 }
+  ]
+}

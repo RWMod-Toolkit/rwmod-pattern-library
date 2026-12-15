@@ -1,0 +1,46 @@
+[core]
+mass:130
+maxHp:220
+price:0
+radius:13
+tags:upgrade_panel
+defineUnitMemory:bool alphaDone, bool betaDone, bool gammaDone, bool deltaDone
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[resource_panel_token]
+hidden:false
+
+[resource_power]
+hidden:false
+
+[decal_alpha_state]
+image:SHARED:blank.png
+layer:beforeBody
+xOffsetAbsolute:-6
+isVisible:if memory.alphaDone
+
+[decal_beta_state]
+image:SHARED:blank.png
+layer:beforeBody
+xOffsetAbsolute:-2
+isVisible:if memory.betaDone
+
+[decal_gamma_state]
+image:SHARED:blank.png
+layer:beforeBody
+xOffsetAbsolute:2
+isVisible:if memory.gammaDone
+
+[decal_delta_state]
+image:SHARED:blank.png
+layer:beforeBody
+xOffsetAbsolute:6
+isVisible:if memory.deltaDone

@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "1.0",
+  "name": "外部武装的距离错峰危险物",
+  "seed": 277,
+  "steps": [
+    {
+      "type": "spawn",
+      "unitType": "hazard_emitter",
+      "teamId": 0,
+      "x": 100,
+      "y": 100,
+      "alias": "emitter"
+    },
+    {
+      "type": "spawn",
+      "unitType": "stagger_hazard",
+      "teamId": 0,
+      "x": 100,
+      "y": 100,
+      "alias": "nearHazard"
+    },
+    {
+      "type": "spawn",
+      "unitType": "stagger_hazard",
+      "teamId": 0,
+      "x": 150,
+      "y": 100,
+      "alias": "middleHazard"
+    },
+    {
+      "type": "spawn",
+      "unitType": "stagger_hazard",
+      "teamId": 0,
+      "x": 200,
+      "y": 100,
+      "alias": "farHazard"
+    },
+    {
+      "type": "spawn",
+      "unitType": "stagger_hazard",
+      "teamId": 1,
+      "x": 120,
+      "y": 140,
+      "alias": "enemyHazard"
+    },
+    {
+      "type": "spawn",
+      "unitType": "hazard_target",
+      "teamId": 1,
+      "x": 100,
+      "y": 110,
+      "alias": "nearTarget"
+    },
+    {
+      "type": "spawn",
+      "unitType": "hazard_target",
+      "teamId": 1,
+      "x": 150,
+      "y": 110,
+      "alias": "middleTarget"
+    },
+    {
+      "type": "spawn",
+      "unitType": "hazard_target",
+      "teamId": 1,
+      "x": 200,
+      "y": 110,
+      "alias": "farTarget"
+    },
+    {
+      "type": "wait",
+      "ticks": 1
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "emitter"
+        },
+        "actionName": "arm"
+      }
+    },
+    {
+      "type": "wait",
+      "ticks": 10
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "nearTarget"
+        },
+        "expression": "memory.hits==1"
+      },
+      "message": "零距离实例最先结算一次"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "middleTarget"
+        },
+        "expression": "memory.hits==0"
+      },
+      "message": "半秒错峰实例尚未结算"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "farTarget"
+        },
+        "expression": "memory.hits==0"
+      },
+      "message": "一秒错峰实例尚未结算"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "enemyHazard"
+        },
+        "expression": "memory.armedEpoch==0 and memory.state==0"
+      },
+      "message": "不同队危险物不接收广播"
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "emitter"
+        },
+        "actionName": "rebroadcast"
+      }
+    },
+    {
+      "type": "wait",
+      "ticks": 35
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "middleTarget"
+        },
+        "expression": "memory.hits==1"
+      },
+      "message": "半秒错峰实例第二个结算"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "farTarget"
+        },
+        "expression": "memory.hits==0"
+      },
+      "message": "一秒错峰实例仍未结算"
+    },
+    {
+      "type": "wait",
+      "ticks": 35
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "farTarget"
+        },
+        "expression": "memory.hits==1"
+      },
+      "message": "一秒错峰实例最后结算"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "nearHazard"
+        },
+        "expression": "memory.pulses==1 and memory.armedEpoch==1"
+      },
+      "message": "重复同 epoch 不重复武装近端实例"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "middleHazard"
+        },
+        "expression": "memory.pulses==1 and memory.armedEpoch==1"
+      },
+      "message": "重复同 epoch 不重复武装中端实例"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "farHazard"
+        },
+        "expression": "memory.pulses==1 and memory.armedEpoch==1"
+      },
+      "message": "重复同 epoch 不重复武装远端实例"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "emitter"
+        },
+        "expression": "memory.broadcasts==2 and memory.epoch==1"
+      },
+      "message": "重发不增加 epoch"
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "emitter"
+        },
+        "actionName": "arm"
+      }
+    },
+    {
+      "type": "wait",
+      "ticks": 5
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "nearTarget"
+        },
+        "expression": "memory.hits==1"
+      },
+      "message": "已结算实例忽略新 epoch"
+    },
+    {
+      "type": "wait",
+      "ticks": 130
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "nearTarget"
+        },
+        "expression": "numberOfUnitsInEnemyTeam(withTag='stagger_hazard')==0"
+      },
+      "message": "三个同队危险物在三秒硬寿命内全部清理"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "compare",
+        "left": {
+          "kind": "aggregate",
+          "path": "/projectiles",
+          "operation": "count"
+        },
+        "operator": "eq",
+        "right": {
+          "kind": "literal",
+          "value": 0
+        }
+      },
+      "message": "危险物闭包不生成 Projectile"
+    }
+  ]
+}

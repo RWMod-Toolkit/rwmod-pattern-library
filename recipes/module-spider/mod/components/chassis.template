@@ -1,0 +1,16 @@
+[core]
+mass:110
+maxHp:150
+price:0
+radius:11
+tags:spider_chassis
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:1
+
+[attack]
+canAttack:false

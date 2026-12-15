@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "name": "有界数组排序筛选极值与清理",
+  "seed": 401,
+  "steps": [
+    { "type": "spawn", "unitType": "bounded_array_processor", "teamId": 0, "x": 100, "y": 100, "alias": "processor" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "processor" }, "memoryName": "values", "operation": "set", "value": [4, 0, 2, 1] } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "processor" }, "actionName": "filter" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "processor" }, "actionName": "sort" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "processor" }, "actionName": "summarize" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "processor" }, "expression": "memory.values.length==3 and memory.values[0]==1 and memory.values[1]==2 and memory.values[2]==4 and memory.minValue==1 and memory.maxValue==4 and memory.checks<=10000" }, "message": "筛选、升序和极值在上界内完成" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "processor" }, "actionName": "cleanup" } },
+    { "type": "query", "query": { "kind": "memory", "unitId": { "alias": "processor" }, "memoryName": "values", "limit": 1 }, "bind": "cleaned" },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "boundValue", "name": "cleaned", "path": "/total" }, "operator": "eq", "right": { "kind": "literal", "value": 0 } }, "message": "清理路径释放数组" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "processor" }, "memoryName": "values", "operation": "setElement", "index": 100, "value": 9 } },
+    { "type": "query", "query": { "kind": "memory", "unitId": { "alias": "processor" }, "memoryName": "values", "limit": 1 }, "bind": "oversized" },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "boundValue", "name": "oversized", "path": "/total" }, "operator": "eq", "right": { "kind": "literal", "value": 101 } }, "message": "边界样本确实为 n=101" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "processor" }, "expression": "not (memory.values.length<=100)" }, "message": "n=101 被动作边界条件拒绝" }
+  ]
+}

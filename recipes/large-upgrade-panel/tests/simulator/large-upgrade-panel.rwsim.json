@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "name": "四格升级面板",
+  "seed": 67,
+  "variables": {
+    "panelSpawn": { "type": "json", "value": null },
+    "alphaResult": { "type": "json", "value": null },
+    "betaResult": { "type": "json", "value": null },
+    "gammaResult": { "type": "json", "value": null },
+    "deltaResult": { "type": "json", "value": null }
+  },
+  "steps": [
+    { "type": "spawn", "unitType": "upgrade_panel", "teamId": 0, "x": 100, "y": 100, "alias": "panel", "bind": "panelSpawn" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "panel" }, "resourceName": "panel_token", "operation": "set", "value": 3 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "panel" }, "resourceName": "power", "operation": "set", "value": 3 } },
+    { "type": "mutation", "bind": "alphaResult", "mutation": { "kind": "triggerAction", "unitId": { "alias": "panel" }, "actionName": "upgradeAlpha" } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "panel" }, "resourceName": "panel_token", "operation": "subtract", "value": 1 } },
+    { "type": "mutation", "bind": "betaResult", "mutation": { "kind": "triggerAction", "unitId": { "alias": "panel" }, "actionName": "upgradeBeta" } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "panel" }, "resourceName": "panel_token", "operation": "subtract", "value": 2 } },
+    { "type": "mutation", "bind": "gammaResult", "mutation": { "kind": "triggerAction", "unitId": { "alias": "panel" }, "actionName": "upgradeGamma" } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "panel" }, "resourceName": "power", "operation": "subtract", "value": 1 } },
+    { "type": "mutation", "bind": "deltaResult", "mutation": { "kind": "triggerAction", "unitId": { "alias": "panel" }, "actionName": "upgradeDelta" } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "panel" }, "resourceName": "power", "operation": "subtract", "value": 2 } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "panel" }, "expression": "memory.alphaDone==true and memory.betaDone==true and memory.gammaDone==true and memory.deltaDone==true and self.resource.panel_token==0 and self.resource.power==0" }, "message": "四个升级槽各推进一次并扣除对应资源" }
+  ]
+}

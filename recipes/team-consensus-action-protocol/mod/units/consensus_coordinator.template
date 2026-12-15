@@ -1,0 +1,138 @@
+[core]
+dont_load:true
+mass:40
+maxHp:180
+price:0
+radius:8
+tags:consensus_coordinator
+defineUnitMemory:number nextEpoch, number pendingEpoch, number closingEpoch, number committedEpoch, number debitedEpoch, number proposalRequests, number proposals, number rejectedProposals, number passes, number denials, number timeouts, number voteMessages, number staleVotes, number retries, number settlements, number duplicateReceipts, number receiptEpoch, number receiptDuplicate
+
+autoTriggerCooldownTime:0.1s
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[resource_consensus_credit]
+hidden:true
+
+[resource_consensus_reserved]
+hidden:true
+
+[action_propose]
+text:发起团队提案
+setUnitMemory:proposalRequests=1
+
+[hiddenAction_broadcastProposal]
+takeResources:hp=0
+takeResources_discardCollected:true
+takeResources_includeUnitsWithinRange:80
+takeResources_includeUnitsWithinRange_team:own
+takeResources_excludeUnitsWithoutTags:consensus_voter
+takeResources_maxUnits:3
+takeResources_searchOnly:true
+takeResources_triggerActionForEach:notifyVoter
+
+[hiddenAction_notifyVoter]
+sendMessageTo:thisActionTarget
+sendMessageWithTags:consensus_proposal
+sendMessageWithData:epoch=memory.pendingEpoch,coordinator=self
+
+[hiddenAction_receiveVote]
+autoTriggerOnEvent:newMessage(withTag='consensus_vote')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if memory.pendingEpoch>0 and eventData(name='epoch',type='number')==memory.pendingEpoch and eventSource.teamId==self.teamId and eventSource.tags(includes='consensus_voter')
+setUnitMemory:voteMessages=memory.voteMessages+1
+
+[hiddenAction_rejectStaleVote]
+autoTriggerOnEvent:newMessage(withTag='consensus_vote')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if eventData(name='epoch',type='number')!=memory.pendingEpoch
+setUnitMemory:staleVotes=memory.staleVotes+1
+
+[action_evaluateDecision]
+buildSpeed:0.1s
+alsoTriggerAction:passDecision,denyDecision
+
+[hiddenAction_passDecision]
+requireConditional:if memory.pendingEpoch>0 and memory.committedEpoch<memory.pendingEpoch and numberOfUnitsInTeam(withTag='consensus_yes',withinRange=80)>1
+setUnitMemory:closingEpoch=memory.pendingEpoch,committedEpoch=memory.pendingEpoch,passes=memory.passes+1
+alsoTriggerAction:sendCommit,clearPassedDecision
+alsoQueueAction:retryCommit
+
+autoTrigger:if memory.pendingEpoch>0 and memory.committedEpoch<memory.pendingEpoch and numberOfUnitsInTeam(withTag='consensus_yes',withinRange=80)>1
+[hiddenAction_denyDecision]
+requireConditional:if memory.pendingEpoch>0 and numberOfUnitsInTeam(withTag='consensus_no',withinRange=80)>1
+setUnitMemory:closingEpoch=memory.pendingEpoch,denials=memory.denials+1
+alsoTriggerAction:refundAndClear
+
+autoTrigger:if memory.pendingEpoch>0 and numberOfUnitsInTeam(withTag='consensus_no',withinRange=80)>1
+[hiddenAction_sendCommit]
+requireConditional:if memory.committedEpoch>memory.debitedEpoch
+sendMessageTo:nearestUnit(withinRange=80,withTag='consensus_executor',relation='ally')
+sendMessageWithTags:consensus_commit
+sendMessageWithData:epoch=memory.committedEpoch,coordinator=self
+
+[hiddenAction_clearPassedDecision]
+setUnitMemory:pendingEpoch=0
+alsoTriggerAction:cleanupVoters
+
+[hiddenAction_refundAndClear]
+addResourcesWithLogic:consensus_credit=10,consensus_reserved=-10
+setUnitMemory:pendingEpoch=0
+alsoTriggerAction:cleanupVoters
+
+[hiddenAction_cleanupVoters]
+takeResources:hp=0
+takeResources_discardCollected:true
+takeResources_includeUnitsWithinRange:80
+takeResources_includeUnitsWithinRange_team:own
+takeResources_excludeUnitsWithoutTags:consensus_voter
+takeResources_maxUnits:3
+takeResources_searchOnly:true
+takeResources_triggerActionForEach:notifyCleanup
+
+[hiddenAction_notifyCleanup]
+sendMessageTo:thisActionTarget
+sendMessageWithTags:consensus_cleanup
+sendMessageWithData:epoch=memory.closingEpoch
+
+[action_timeoutDecision]
+requireConditional:if memory.pendingEpoch>0
+setUnitMemory:closingEpoch=memory.pendingEpoch,timeouts=memory.timeouts+1
+alsoTriggerAction:refundAndClear
+
+autoTrigger:if memory.pendingEpoch>0 and self.customTimer(laterThanSeconds=2)
+[action_retryCommit]
+buildSpeed:0.5s
+requireConditional:if memory.committedEpoch>memory.debitedEpoch and memory.retries<2
+setUnitMemory:retries=memory.retries+1
+alsoTriggerAction:sendCommit
+alsoQueueAction:retryCommit
+
+[hiddenAction_receiveReceipt]
+autoTriggerOnEvent:newMessage(withTag='consensus_effect_done')
+autoTriggerOnEventRecursionLimit:3
+setUnitMemory:receiptEpoch=eventData(name='epoch',type='number'),receiptDuplicate=select(eventData(name='epoch',type='number')<=memory.debitedEpoch,1,0)
+
+alsoTriggerAction:settleReceipt,countDuplicateReceipt
+[hiddenAction_acceptProposal]
+autoTrigger:if memory.proposalRequests>0 and memory.pendingEpoch<1 and memory.committedEpoch==memory.debitedEpoch and self.resource.consensus_credit>=10 and nearestUnit(withinRange=80,withTag='consensus_executor',relation='ally')!=nullUnit
+setUnitMemory:pendingEpoch=memory.nextEpoch+1,nextEpoch=memory.nextEpoch+1,proposalRequests=0,proposals=memory.proposals+1,retries=0
+addResourcesWithLogic:consensus_credit=-10,consensus_reserved=10
+alsoTriggerAction:broadcastProposal
+resetCustomTimer:true
+[hiddenAction_rejectProposal]
+autoTrigger:if memory.proposalRequests>0 and not (memory.pendingEpoch<1 and memory.committedEpoch==memory.debitedEpoch and self.resource.consensus_credit>=10 and nearestUnit(withinRange=80,withTag='consensus_executor',relation='ally')!=nullUnit)
+setUnitMemory:proposalRequests=0,rejectedProposals=memory.rejectedProposals+1
+[hiddenAction_settleReceipt]
+requireConditional:if memory.receiptDuplicate<1 and memory.receiptEpoch==memory.committedEpoch and memory.debitedEpoch<memory.committedEpoch
+addResourcesWithLogic:consensus_reserved=-10
+setUnitMemory:debitedEpoch=memory.committedEpoch,settlements=memory.settlements+1
+[hiddenAction_countDuplicateReceipt]
+requireConditional:if memory.receiptDuplicate>0
+setUnitMemory:duplicateReceipts=memory.duplicateReceipts+1

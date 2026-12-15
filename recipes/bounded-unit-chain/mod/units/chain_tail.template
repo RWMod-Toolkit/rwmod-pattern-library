@@ -1,0 +1,17 @@
+[core]
+dont_load:true
+mass:20
+maxHp:60
+price:0
+radius:6
+tags:chain_tail
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:0.4
+
+[attack]
+canAttack:false

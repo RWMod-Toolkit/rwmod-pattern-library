@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "name": "范围资源传输与队伍过滤",
+  "seed": 113,
+  "steps": [
+    { "type": "spawn", "unitType": "transfer_receiver", "teamId": 0, "x": 100, "y": 100, "alias": "receiver" },
+    { "type": "spawn", "unitType": "transfer_source", "teamId": 0, "x": 120, "y": 100, "alias": "ownSource" },
+    { "type": "spawn", "unitType": "transfer_source", "teamId": 1, "x": 120, "y": 110, "alias": "enemySource" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "ownSource" }, "resourceName": "payload", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "enemySource" }, "resourceName": "payload", "operation": "set", "value": 1 } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "receiver" }, "actionName": "transfer" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "receiver" }, "expression": "self.resource.payload==1 and memory.transfers==1 and memory.misses==0" }, "message": "接收方只取得一个同队来源的资源" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "ownSource" }, "expression": "self.resource.payload==0" }, "message": "同队来源被扣除一个资源" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "enemySource" }, "expression": "self.resource.payload==1" }, "message": "敌方来源不受影响" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "receiver" }, "actionName": "transfer" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "receiver" }, "expression": "self.resource.payload==1 and memory.transfers==1 and memory.misses==1" }, "message": "只有敌方来源时进入失败分支" }
+  ]
+}

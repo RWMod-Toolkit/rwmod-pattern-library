@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "name": "死亡触发渐进范围波",
+  "seed": 227,
+  "steps": [
+    { "type": "spawn", "unitType": "wave_source", "teamId": 0, "x": 100, "y": 100, "alias": "source" },
+    { "type": "spawn", "unitType": "wave_target", "teamId": 1, "x": 120, "y": 100, "alias": "nearEnemy" },
+    { "type": "spawn", "unitType": "wave_target", "teamId": 1, "x": 145, "y": 100, "alias": "farEnemy" },
+    { "type": "spawn", "unitType": "wave_target", "teamId": 1, "x": 175, "y": 100, "alias": "outsideEnemy" },
+    { "type": "spawn", "unitType": "wave_target", "teamId": 0, "x": 120, "y": 110, "alias": "nearAlly" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "source" }] } },
+    { "type": "wait", "ticks": 20 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "nearEnemy" }, "expression": "self.hp<self.maxHp" }, "message": "爆心近处敌方目标受到渐进范围伤害" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farEnemy" }, "expression": "self.hp<self.maxHp" }, "message": "范围扩张后远处敌方目标也受到伤害" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "outsideEnemy" }, "expression": "self.hp==self.maxHp" }, "message": "范围外敌方目标不受伤害" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "nearAlly" }, "expression": "self.hp==self.maxHp" }, "message": "原创闭包显式关闭友伤" },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "eq", "right": { "kind": "literal", "value": 0 } }, "message": "单枚死亡弹丸在有限寿命后清理" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "name": "多节点仪式闭环",
+  "seed": 107,
+  "steps": [
+    { "type": "spawn", "unitType": "ritual_alpha", "teamId": 0, "x": 100, "y": 100, "alias": "alpha" },
+    { "type": "spawn", "unitType": "ritual_beta", "teamId": 0, "x": 120, "y": 100, "alias": "beta" },
+    { "type": "spawn", "unitType": "ritual_gamma", "teamId": 0, "x": 140, "y": 100, "alias": "gamma" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "alpha" }, "actionName": "beginRitual" } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "alpha" }, "expression": "memory.ritualComplete==true" }, "message": "仪式消息经过中间节点后闭环" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "beta" }, "expression": "memory.relaySeen==true" }, "message": "第二节点仅作为转发节点" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "gamma" }, "expression": "memory.relaySeen==true" }, "message": "末端节点已接收并发送确认" }
+  ]
+}

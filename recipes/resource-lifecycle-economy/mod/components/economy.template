@@ -1,0 +1,22 @@
+[global_resource_capacity]
+hidden:false
+
+[resource_essence]
+hidden:false
+
+[core]
+dont_load:true
+generation_resources:essence=1
+borrowResourcesWhileAlive:capacity=-2
+defineUnitMemory:boolean exchanged
+
+[hiddenAction_scheduleExchange]
+autoTrigger:if self.resource.essence>=1 and not memory.exchanged
+setUnitMemory:exchanged=true
+alsoQueueAction:exchange
+
+[action_exchange]
+text:兑换资源
+price:essence=1
+addResources:credits=100
+buildSpeed:0.1s

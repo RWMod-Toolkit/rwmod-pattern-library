@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "name": "事件价值累计与单次阈值晋级",
+  "seed": 163,
+  "steps": [
+    { "type": "spawn", "unitType": "value_tracker", "teamId": 0, "x": 100, "y": 100, "alias": "tracker" },
+    { "type": "spawn", "unitType": "value_target", "teamId": 1, "x": 135, "y": 100, "alias": "firstTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "tracker" }, "resourceName": "shot", "operation": "set", "value": 1 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "tracker" }], "targetUnitId": { "alias": "firstTarget" } } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.killEvents==1" }, "deadlineTick": 80 },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.accumulatedValue==60 and memory.promotions==0 and not self.tags(includes='progress_level_1')" }, "message": "首次击杀只累计事件源价值，不提前晋级" },
+    { "type": "spawn", "unitType": "value_target", "teamId": 1, "x": 135, "y": 100, "alias": "secondTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "tracker" }, "resourceName": "shot", "operation": "set", "value": 1 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "tracker" }], "targetUnitId": { "alias": "secondTarget" } } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.killEvents==2" }, "deadlineTick": 160 },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.accumulatedValue==120 and memory.promotions==1 and self.tags(includes='progress_level_1')" }, "message": "第二次事件累计越过阈值后只晋级一次" },
+    { "type": "spawn", "unitType": "value_target", "teamId": 0, "x": 135, "y": 100, "alias": "allyTarget" },
+    { "type": "wait", "ticks": 20 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.killEvents==2 and memory.accumulatedValue==120 and memory.promotions==1" }, "message": "未发生击杀事件时累计值和晋级次数保持不变" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "allyTarget" }, "expression": "self.hp==self.maxHp" }, "message": "同队目标不会形成旁路击杀事件" },
+    { "type": "spawn", "unitType": "value_target", "teamId": 1, "x": 135, "y": 100, "alias": "thirdTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "tracker" }, "resourceName": "shot", "operation": "set", "value": 1 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "tracker" }], "targetUnitId": { "alias": "thirdTarget" } } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.killEvents==3" }, "deadlineTick": 260 },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "tracker" }, "expression": "memory.accumulatedValue==180 and memory.promotions==1 and self.tags(includes='progress_level_1')" }, "message": "后续重复事件继续累计，但幂等标签阻止重复晋级" }
+  ]
+}

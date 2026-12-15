@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "name": "团队增益幂等物化与新生单位追赶",
+  "seed": 223,
+  "steps": [
+    { "type": "spawn", "unitType": "buff_controller", "teamId": 0, "x": 100, "y": 100, "alias": "controller" },
+    { "type": "spawn", "unitType": "buff_controller", "teamId": 0, "x": 110, "y": 100, "alias": "secondController" },
+    { "type": "spawn", "unitType": "buff_target", "teamId": 0, "x": 100, "y": 120, "alias": "targetA" },
+    { "type": "spawn", "unitType": "buff_target", "teamId": 0, "x": 115, "y": 120, "alias": "targetB" },
+    { "type": "spawn", "unitType": "buff_target", "teamId": 1, "x": 220, "y": 100, "alias": "otherTeamTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller" }, "memoryName": "requestedPublish", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "secondController" }, "memoryName": "requestedPublish", "operation": "set", "value": 1 } },
+    { "type": "wait", "ticks": 5 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "controller" }, "expression": "memory.publishes==1 and self.globalTeamTags(includes='team_buff_committed') and self.resource(type='buff_committed')==0.2 and self.resource(type='buff_version')==1" }, "message": "团队增益只提交一次并形成版本" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "secondController" }, "expression": "memory.publishes==0" }, "message": "并发发布者不能重复消费同一团队提交" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "targetA" }, "expression": "memory.appliedVersion==1 and memory.appliedValue==0.2 and memory.applications==1" }, "message": "已有单位按已提交值应用一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "targetB" }, "expression": "memory.appliedVersion==1 and memory.applications==1" }, "message": "同队第二个已有单位也只应用一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "otherTeamTarget" }, "expression": "memory.appliedVersion==0 and memory.applications==0" }, "message": "另一队不读取团队增益版本" },
+    { "type": "spawn", "unitType": "buff_target", "teamId": 0, "x": 130, "y": 120, "alias": "lateTarget" },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "lateTarget" }, "expression": "memory.appliedVersion==1 and memory.appliedValue==0.2 and memory.applications==1" }, "message": "提交后新生单位追赶同一版本且只应用一次" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller" }, "memoryName": "requestedPublish", "operation": "set", "value": 1 } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "controller" }, "expression": "memory.publishes==1 and self.resource(type='buff_committed')==0.2 and self.resource(type='buff_version')==1" }, "message": "重复发布不会产生第二次累计增量" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "controller" }, "memoryName": "requestedPublish", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "secondController" }, "memoryName": "requestedPublish", "operation": "set", "value": 0 } }
+  ]
+}

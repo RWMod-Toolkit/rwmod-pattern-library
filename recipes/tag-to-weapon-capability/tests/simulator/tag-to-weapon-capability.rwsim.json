@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "name": "标签提供武器能力与资源消耗",
+  "seed": 127,
+  "steps": [
+    { "type": "spawn", "unitType": "capability_host", "teamId": 0, "x": 100, "y": 100, "alias": "host" },
+    { "type": "spawn", "unitType": "capability_provider", "teamId": 0, "x": 120, "y": 100, "alias": "ownProvider" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "host" }, "actionName": "refreshCapability" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.resource.capability==1" }, "message": "同队标签提供者启用一次武器能力" },
+    { "type": "spawn", "unitType": "capability_target", "teamId": 1, "x": 180, "y": 100, "alias": "target" },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "host" }], "targetUnitId": { "alias": "target" }, "clearExistingOrders": true } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "target" }, "expression": "self.hp<self.maxHp" }, "deadlineTick": 180 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.resource.capability==0" }, "message": "开火消耗唯一能力资源" },
+    { "type": "spawn", "unitType": "capability_target", "teamId": 1, "x": 180, "y": 120, "alias": "blockedTarget" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "host" }], "targetUnitId": { "alias": "blockedTarget" }, "clearExistingOrders": true } },
+    { "type": "wait", "ticks": 60 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "blockedTarget" }, "expression": "self.hp==self.maxHp" }, "message": "能力为零时武器不能伤害新目标" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "host" }, "actionName": "refreshCapability" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.resource.capability==1" }, "message": "同队提供者仍在时能力可以重新缓存" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "ownProvider" }] } },
+    { "type": "spawn", "unitType": "capability_provider", "teamId": 1, "x": 120, "y": 100, "alias": "enemyProvider" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "host" }, "actionName": "refreshCapability" } },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.resource.capability==0" }, "message": "敌方标签提供者不能保留或启用能力" }
+  ]
+}

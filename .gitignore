@@ -1,0 +1,20 @@
+node_modules/
+.codegraph/
+.local/
+*.db
+*.db-shm
+*.db-wal
+.rwmod/
+/原readme.md
+/recipes/range-memory-aggregate/
+/recipes/scoped-resource-fold/
+
+# 本地调查、计划和运行产物不进入可发布 recipe 包
+/docs/
+/项目学习完善计划.md
+**/*.operations.json
+**/*.plan.json
+**/*.log
+**/*.jsonl
+**/runs/
+/release/

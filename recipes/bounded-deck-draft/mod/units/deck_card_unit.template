@@ -1,0 +1,35 @@
+[global_resource_card_alpha_level]
+hidden:false
+[global_resource_card_beta_level]
+hidden:false
+
+[core]
+dont_load:true
+mass:25
+maxHp:80
+price:0
+radius:7
+tags:deck_card_unit
+
+defineUnitMemory:number alphaSnapshot, number betaSnapshot, number applied
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:0.5
+
+[attack]
+canAttack:false
+
+[hiddenAction_snapshotBirth]
+autoTriggerOnEvent:created
+setUnitMemory:alphaSnapshot=self.resource(type='card_alpha_level'),betaSnapshot=self.resource(type='card_beta_level')
+
+[hiddenAction_applyBirthSnapshot]
+autoTrigger:true
+requireConditional:if memory.applied<1 and (memory.alphaSnapshot>0 or memory.betaSnapshot>0)
+setUnitStats:moveSpeed+=memory.alphaSnapshot*0.1+memory.betaSnapshot*0.2
+setUnitMemory:applied=1
+temporarilyAddTags:deck_buff_applied

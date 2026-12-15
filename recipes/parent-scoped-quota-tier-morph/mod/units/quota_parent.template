@@ -1,0 +1,87 @@
+[resource_quota_low]
+hidden:false
+[resource_quota_high]
+hidden:false
+
+[core]
+dont_load:true
+mass:80
+maxHp:180
+price:0
+radius:12
+tags:quota_parent
+defineUnitMemory:number requestedEpoch, number activeEpoch, number grants, number denials, unit lastRequester, number lastEpoch
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[attachment_low_a]
+x:-6
+y:0
+onCreateSpawnUnitOf:quota_child_low
+keepAliveWhenParentDies:false
+setDrawLayerOnTop:true
+
+[attachment_low_b]
+x:0
+y:0
+onCreateSpawnUnitOf:quota_child_low
+keepAliveWhenParentDies:false
+setDrawLayerOnTop:true
+
+[attachment_high]
+x:6
+y:0
+onCreateSpawnUnitOf:quota_child_high
+keepAliveWhenParentDies:false
+setDrawLayerOnTop:true
+
+[hiddenAction_startEpoch]
+autoTrigger:if memory.requestedEpoch>memory.activeEpoch
+requireConditional:if memory.requestedEpoch>memory.activeEpoch
+setResourcesWithLogic:quota_low=1,quota_high=1
+setUnitMemory:activeEpoch=memory.requestedEpoch
+
+[hiddenAction_grantLow]
+autoTriggerOnEvent:newMessage(withTag='quota_request')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource.teamId==self.teamId and eventSource.tags(includes='quota_child') and eventData(name='epoch',type='number')==memory.activeEpoch and eventData(name='classValue',type='number')<10 and self.resource(type='quota_low',greaterThan=0) and (eventSource!=memory.lastRequester or eventData(name='epoch',type='number')!=memory.lastEpoch)
+addResources:quota_low=-1
+setUnitMemory:lastRequester=eventSource,lastEpoch=memory.activeEpoch,grants=memory.grants+1
+sendMessageTo:eventSource
+sendMessageWithTags:quota_grant_low
+sendMessageWithData:epoch=memory.activeEpoch
+
+[hiddenAction_denyLow]
+autoTriggerOnEvent:newMessage(withTag='quota_request')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource.teamId==self.teamId and eventSource.tags(includes='quota_child') and eventData(name='epoch',type='number')==memory.activeEpoch and eventData(name='classValue',type='number')<10 and self.resource(type='quota_low',lessThan=1) and (eventSource!=memory.lastRequester or eventData(name='epoch',type='number')!=memory.lastEpoch)
+setUnitMemory:lastRequester=eventSource,lastEpoch=memory.activeEpoch,denials=memory.denials+1
+sendMessageTo:eventSource
+sendMessageWithTags:quota_deny
+sendMessageWithData:epoch=memory.activeEpoch
+
+[hiddenAction_grantHigh]
+autoTriggerOnEvent:newMessage(withTag='quota_request')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource.teamId==self.teamId and eventSource.tags(includes='quota_child') and eventData(name='epoch',type='number')==memory.activeEpoch and eventData(name='classValue',type='number')>=10 and self.resource(type='quota_high',greaterThan=0) and (eventSource!=memory.lastRequester or eventData(name='epoch',type='number')!=memory.lastEpoch)
+addResources:quota_high=-1
+setUnitMemory:lastRequester=eventSource,lastEpoch=memory.activeEpoch,grants=memory.grants+1
+sendMessageTo:eventSource
+sendMessageWithTags:quota_grant_high
+sendMessageWithData:epoch=memory.activeEpoch
+
+[hiddenAction_denyHigh]
+autoTriggerOnEvent:newMessage(withTag='quota_request')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource.teamId==self.teamId and eventSource.tags(includes='quota_child') and eventData(name='epoch',type='number')==memory.activeEpoch and eventData(name='classValue',type='number')>=10 and self.resource(type='quota_high',lessThan=1) and (eventSource!=memory.lastRequester or eventData(name='epoch',type='number')!=memory.lastEpoch)
+setUnitMemory:lastRequester=eventSource,lastEpoch=memory.activeEpoch,denials=memory.denials+1
+sendMessageTo:eventSource
+sendMessageWithTags:quota_deny
+sendMessageWithData:epoch=memory.activeEpoch

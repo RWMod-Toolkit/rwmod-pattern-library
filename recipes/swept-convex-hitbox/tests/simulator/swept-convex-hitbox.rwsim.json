@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0",
+  "name": "凸四边形扫掠命中框",
+  "seed": 271,
+  "steps": [
+    { "type": "spawn", "unitType": "convex_scanner", "teamId": 0, "x": 100, "y": 100, "direction": 0, "alias": "scanner0" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 150, "y": 100, "alias": "inside0" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 150, "y": 120, "alias": "longEdge0" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 200, "y": 120, "alias": "farCorner0" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 100, "y": 80, "alias": "nearEdge0" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 0, "x": 150, "y": 100, "alias": "ally0" },
+
+    { "type": "spawn", "unitType": "convex_scanner", "teamId": 0, "x": 350, "y": 100, "direction": 90, "alias": "scanner90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 350, "y": 150, "alias": "inside90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 330, "y": 150, "alias": "longEdge90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 330, "y": 200, "alias": "farCorner90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 329, "y": 150, "alias": "outside90" },
+
+    { "type": "spawn", "unitType": "convex_scanner", "teamId": 0, "x": 600, "y": 100, "direction": 180, "alias": "scanner180" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 550, "y": 100, "alias": "inside180" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 550, "y": 80, "alias": "longEdge180" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 500, "y": 80, "alias": "farCorner180" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 550, "y": 79, "alias": "outside180" },
+
+    { "type": "spawn", "unitType": "convex_scanner", "teamId": 0, "x": 750, "y": 200, "direction": -90, "alias": "scannerNeg90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 750, "y": 150, "alias": "insideNeg90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 770, "y": 150, "alias": "longEdgeNeg90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 770, "y": 100, "alias": "farCornerNeg90" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 771, "y": 150, "alias": "outsideNeg90" },
+
+    { "type": "spawn", "unitType": "convex_scanner", "teamId": 0, "x": 900, "y": 100, "direction": 45, "alias": "scanner45" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 935.355, "y": 135.355, "alias": "inside45" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 921.213, "y": 149.497, "alias": "longEdge45" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 956.568, "y": 184.853, "alias": "farCorner45" },
+    { "type": "spawn", "unitType": "convex_probe", "teamId": 1, "x": 920.506, "y": 150.205, "alias": "outside45" },
+
+    { "type": "spawn", "unitType": "convex_scanner", "teamId": 0, "x": 1100, "y": 100, "direction": 0, "alias": "emptyScanner" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scanner0" }, "memoryName": "scanDirection", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scanner90" }, "memoryName": "scanDirection", "operation": "set", "value": 90 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scanner180" }, "memoryName": "scanDirection", "operation": "set", "value": 180 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scannerNeg90" }, "memoryName": "scanDirection", "operation": "set", "value": -90 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "scanner45" }, "memoryName": "scanDirection", "operation": "set", "value": 45 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "emptyScanner" }, "memoryName": "scanDirection", "operation": "set", "value": 0 } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scanner0" }, "actionName": "scan" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scanner90" }, "actionName": "scan" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scanner180" }, "actionName": "scan" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scannerNeg90" }, "actionName": "scan" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scanner45" }, "actionName": "scan" } },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "emptyScanner" }, "actionName": "scan" } },
+    { "type": "wait", "ticks": 3 },
+
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scanner0" }, "expression": "memory.epoch==1 and memory.p1y>119 and memory.p4x>199" }, "message": "0 度扫描已执行并构造轴向四点" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scanner90" }, "expression": "memory.epoch==1" }, "message": "90 度扫描动作已执行" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scanner90" }, "expression": "memory.p1x>329 and memory.p1x<331 and memory.p3y>199 and memory.p3y<201" }, "message": "90 度扫描构造旋转四点" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scanner180" }, "expression": "memory.epoch==1 and memory.p1y>79 and memory.p1y<81 and memory.p4x>499 and memory.p4x<501" }, "message": "180 度扫描已执行并构造旋转四点" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scannerNeg90" }, "expression": "memory.epoch==1 and memory.p1x>769 and memory.p1x<771 and memory.p4y>99 and memory.p4y<101" }, "message": "负 90 度扫描已执行并构造旋转四点" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "scanner45" }, "expression": "memory.epoch==1 and memory.p1x>885 and memory.p1x<887 and memory.p4y>184 and memory.p4y<186" }, "message": "斜向扫描已执行并构造旋转四点" },
+
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "inside0" }, "expression": "memory.hits==1" }, "message": "中心点命中一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "longEdge0" }, "expression": "memory.hits==1" }, "message": "长边边界被包含" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farCorner0" }, "expression": "memory.hits==1" }, "message": "距离约 101.98 的远端角不被圆形粗筛漏掉" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "nearEdge0" }, "expression": "memory.hits==1" }, "message": "起点短边边界被包含且四目标上界可达到" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "ally0" }, "expression": "memory.hits==0" }, "message": "同队目标在粗筛阶段被排除" },
+
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "inside90" }, "expression": "memory.hits==1" }, "message": "90 度内部点命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "longEdge90" }, "expression": "memory.hits==1" }, "message": "90 度长边命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farCorner90" }, "expression": "memory.hits==1" }, "message": "90 度远端角命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "outside90" }, "expression": "memory.hits==0" }, "message": "90 度外侧一点被排除" },
+
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "inside180" }, "expression": "memory.hits==1" }, "message": "180 度内部点命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "longEdge180" }, "expression": "memory.hits==1" }, "message": "180 度长边命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farCorner180" }, "expression": "memory.hits==1" }, "message": "180 度远端角命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "outside180" }, "expression": "memory.hits==0" }, "message": "180 度外侧一点被排除" },
+
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "insideNeg90" }, "expression": "memory.hits==1" }, "message": "负 90 度内部点命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "longEdgeNeg90" }, "expression": "memory.hits==1" }, "message": "负 90 度长边命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farCornerNeg90" }, "expression": "memory.hits==1" }, "message": "负 90 度远端角命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "outsideNeg90" }, "expression": "memory.hits==0" }, "message": "负 90 度外侧一点被排除" },
+
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "inside45" }, "expression": "memory.hits==1" }, "message": "斜向内部点命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "longEdge45" }, "expression": "memory.hits==1" }, "message": "斜向长边命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farCorner45" }, "expression": "memory.hits==1" }, "message": "斜向远端角命中" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "outside45" }, "expression": "memory.hits==0" }, "message": "斜向外侧一点被排除" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "emptyScanner" }, "expression": "memory.epoch==1" }, "message": "零候选扫描正常终止" },
+
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "scanner0" }, "actionName": "scan" } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "inside0" }, "expression": "memory.hits==2 and memory.lastEpoch==2" }, "message": "连续扫描使用新 epoch 且每轮只命中一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "farCorner0" }, "expression": "memory.hits==2 and memory.lastEpoch==2" }, "message": "连续扫描不残留旧候选或旧角点" },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "eq", "right": { "kind": "literal", "value": 0 } }, "message": "无伤几何闭包不生成 Projectile" }
+  ]
+}

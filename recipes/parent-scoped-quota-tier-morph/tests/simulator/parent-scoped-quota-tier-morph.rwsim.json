@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "name": "父作用域配额分层转型",
+  "seed": 251,
+  "steps": [
+    { "type": "spawn", "unitType": "quota_parent", "teamId": 0, "x": 100, "y": 100, "alias": "parentA" },
+    { "type": "spawn", "unitType": "quota_parent", "teamId": 0, "x": 300, "y": 100, "alias": "parentB" },
+    { "type": "wait", "ticks": 2 },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "parentA" }, "memoryName": "requestedEpoch", "operation": "set", "value": 1 } },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "parentB" }, "memoryName": "requestedEpoch", "operation": "set", "value": 1 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "parentA" }, "expression": "memory.activeEpoch==1 and memory.grants==2 and memory.denials==1" }, "deadlineTick": 120 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "parentA" }, "expression": "self.resource.quota_low==0 and self.resource.quota_high==0 and memory.grants==2 and memory.denials==1" }, "message": "同一父体的三个子体只领取一枚低档和一枚高档令牌" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "parentB" }, "expression": "self.resource.quota_low==0 and self.resource.quota_high==0 and memory.grants==2 and memory.denials==1" }, "message": "两个父体的配额分别结算，不串队" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "parentA" }, "expression": "numberOfUnitsInTeam(withinRange=40,withTag='quota_morph_low')==1 and numberOfUnitsInTeam(withinRange=40,withTag='quota_morph_high')==1" }, "message": "低档与高档各自只生成一个唯一替代体" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "parentA" }, "memoryName": "requestedEpoch", "operation": "set", "value": 1 } },
+    { "type": "wait", "ticks": 30 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "parentA" }, "expression": "memory.activeEpoch==1 and memory.grants==2 and memory.denials==1" }, "message": "同一 epoch 重复刷新不会补回配额" },
+    { "type": "mutation", "mutation": { "kind": "memory", "unitId": { "alias": "parentA" }, "memoryName": "requestedEpoch", "operation": "set", "value": 2 } },
+    { "type": "waitUntil", "condition": { "kind": "unitLogic", "unit": { "alias": "parentA" }, "expression": "memory.activeEpoch==2 and memory.grants==3" }, "deadlineTick": 180 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "parentA" }, "expression": "self.resource.quota_low==0 and self.resource.quota_high==1" }, "message": "新 epoch 只补一次，并只允许剩余低档子体再领取" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "parentA" }] } },
+    { "type": "wait", "ticks": 10 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "parentB" }, "expression": "numberOfUnitsInTeam(withinRange=40,withTag='quota_parent')==1 and numberOfUnitsInTeam(withinRange=40,withTag='quota_morph_low')==1 and numberOfUnitsInTeam(withinRange=40,withTag='quota_morph_high')==1" }, "message": "父体死亡只清理自身附件，另一父体的结果保留" }
+  ]
+}

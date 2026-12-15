@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "name": "附件按槽删除与卸载生命周期",
+  "seed": 109,
+  "steps": [
+    { "type": "spawn", "unitType": "lifecycle_host", "teamId": 0, "x": 930, "y": 400, "alias": "host" },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.numberOfAttachedUnits(withTag='lifecycle_module',greaterThan=1)" }, "message": "两个槽位都已创建附件" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "host" }, "actionName": "deleteRear" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.numberOfAttachedUnits(withTag='lifecycle_module',greaterThan=0) and self.numberOfAttachedUnits(withTag='lifecycle_module',lessThan=2)" }, "message": "删除只影响指定后槽" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "host" }, "actionName": "unloadFront" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.numberOfAttachedUnits(withTag='lifecycle_module',lessThan=1)" }, "message": "前槽附件按普通卸载流程脱离" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "host" }, "expression": "self.numberOfUnitsInTeam(withTag='lifecycle_module',greaterThan=0)" }, "message": "卸载附件仍作为队伍单位存活" }
+  ]
+}

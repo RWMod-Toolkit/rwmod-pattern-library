@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "name": "资源生成借用兑换与延期偿还",
+  "seed": 89,
+  "steps": [
+    { "type": "spawn", "unitType": "economy_hub", "teamId": 0, "x": 100, "y": 100, "alias": "hub" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.resource.capacity==2" }, "message": "负值在单位存活期间提供两点全局容量" },
+    { "type": "spawn", "unitType": "capacity_consumer", "teamId": 0, "x": 120, "y": 100, "alias": "consumer" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.resource.capacity==1" }, "message": "正值在单位存活期间占用一点全局容量" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "consumer" }] } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.resource.capacity==2" }, "message": "消费者死亡后归还占用容量" },
+    { "type": "spawn", "unitType": "loan_contract", "teamId": 0, "x": 120, "y": 100, "alias": "loan" },
+    { "type": "spawn", "unitType": "economy_observer", "teamId": 0, "x": 140, "y": 100, "alias": "observer" },
+    { "type": "wait", "ticks": 180 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "memory.exchanged==true" }, "message": "资源生成达到门槛并调度兑换" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.resource.credits>4000" }, "message": "兑换和贷款结算后队伍资金净增加" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "hub" }, "expression": "self.resource.capacity==2" }, "message": "容量生命周期在后续经济结算中保持稳定" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "observer" }, "expression": "self.numberOfUnitsInTeam(withTag='loan_contract',lessThan=1)" }, "message": "贷款在延期偿还后结束生命周期" }
+  ]
+}

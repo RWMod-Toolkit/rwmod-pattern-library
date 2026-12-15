@@ -1,0 +1,17 @@
+[core]
+dont_load:true
+copyFrom:ROOT:components/economy.template
+mass:100
+maxHp:160
+price:0
+radius:12
+tags:economy_hub
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:BUILDING
+
+[attack]
+canAttack:false

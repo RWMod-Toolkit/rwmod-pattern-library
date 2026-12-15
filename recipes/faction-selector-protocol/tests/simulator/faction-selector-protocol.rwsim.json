@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "name": "派系选择器准备与全队提交",
+  "seed": 149,
+  "steps": [
+    { "type": "spawn", "unitType": "selector_probe", "teamId": 0, "x": 100, "y": 100, "alias": "probe" },
+    { "type": "spawn", "unitType": "selector_core", "teamId": 0, "x": 112, "y": 100, "alias": "first" },
+    { "type": "spawn", "unitType": "selector_core", "teamId": 0, "x": 124, "y": 100, "alias": "second" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "add", "tag": "selector_ready" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "add", "tag": "selector_alpha" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "remove", "tag": "selector_unready" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "probe" }, "expression": "numberOfUnitsInTeam(withTag='selector_core')==2 and numberOfUnitsInTeam(withTag='selector_alpha_result')==0 and numberOfUnitsInTeam(withTag='selector_beta_result')==0" }, "message": "只有一个选择器准备时不会提交" },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "remove", "tag": "selector_ready" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "remove", "tag": "selector_alpha" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "add", "tag": "selector_unready" } },
+    { "type": "wait", "ticks": 1 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "probe" }, "expression": "numberOfUnitsInTeam(withTag='selector_unready')==2" }, "message": "取消选择会恢复未准备状态" },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "add", "tag": "selector_ready" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "add", "tag": "selector_alpha" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "first" }, "operation": "remove", "tag": "selector_unready" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "second" }, "operation": "add", "tag": "selector_ready" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "second" }, "operation": "add", "tag": "selector_beta" } },
+    { "type": "mutation", "mutation": { "kind": "unitTag", "unitId": { "alias": "second" }, "operation": "remove", "tag": "selector_unready" } },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "probe" }, "expression": "numberOfUnitsInTeam(withTag='selector_core')==0 and numberOfUnitsInTeam(withTag='selector_alpha_result')==1 and numberOfUnitsInTeam(withTag='selector_beta_result')==1" }, "message": "所有选择器准备后各自生成对应阵容并结束生命周期" }
+  ]
+}

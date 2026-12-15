@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "name": "递归投射物显式上限",
+  "seed": 137,
+  "steps": [
+    { "type": "spawn", "unitType": "bounded_launcher", "teamId": 0, "x": 100, "y": 100, "alias": "launcher" },
+    { "type": "spawn", "unitType": "bounded_target", "teamId": 1, "x": 200, "y": 100, "alias": "target" },
+    { "type": "mutation", "mutation": { "kind": "resource", "unitId": { "alias": "launcher" }, "resourceName": "shot", "operation": "set", "value": 1 } },
+    { "type": "command", "command": { "kind": "attack", "teamId": 0, "unitIds": [{ "alias": "launcher" }], "targetUnitId": { "alias": "target" } } },
+    { "type": "waitUntil", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "gt", "right": { "kind": "literal", "value": 0 } }, "deadlineTick": 120 },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "lte", "right": { "kind": "literal", "value": 7 } }, "message": "二叉分裂在深度一时不超过七个投射物" },
+    { "type": "wait", "ticks": 180 },
+    { "type": "assert", "condition": { "kind": "compare", "left": { "kind": "aggregate", "path": "/projectiles", "operation": "count" }, "operator": "eq", "right": { "kind": "literal", "value": 0 } }, "message": "投射物生命周期结束后全部清理" }
+  ]
+}

@@ -1,0 +1,60 @@
+[core]
+mass:70
+maxHp:90
+price:0
+radius:8
+tags:blind_box
+defineUnitMemory:bool opened, number rewardIndex, number rewardCount
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[resource_ticket]
+hidden:false
+
+[resource_scrap]
+hidden:false
+
+[resource_supply]
+hidden:false
+
+[resource_signal]
+hidden:false
+
+[action_openBox]
+text:开启盲盒
+isVisible:if not memory.opened and self.resource.ticket>0
+price:ticket=1
+setUnitMemory:opened=true,rewardIndex=int(rnd(1,4)),rewardCount=0
+alsoTriggerAction:grantScrap,grantSupply,grantSignal
+temporarilyAddTags:box_result
+
+[hiddenAction_grantScrap]
+requireConditional:if memory.rewardIndex==1
+addResources:scrap=1
+setUnitMemory:rewardCount=memory.rewardCount+1
+
+[hiddenAction_grantSupply]
+requireConditional:if memory.rewardIndex==2
+addResources:supply=1
+setUnitMemory:rewardCount=memory.rewardCount+1
+
+[hiddenAction_grantSignal]
+requireConditional:if memory.rewardIndex==3
+addResources:signal=1
+setUnitMemory:rewardCount=memory.rewardCount+1
+
+[action_resetBox]
+text:复位盲盒
+isVisible:if memory.opened
+setUnitMemory:opened=false,rewardIndex=0,rewardCount=0
+temporarilyRemoveTags:box_result
+
+[effect_box_result]
+priority:low

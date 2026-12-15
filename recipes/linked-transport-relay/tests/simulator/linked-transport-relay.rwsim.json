@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "name": "消息配对运输传送与断链清理",
+  "seed": 179,
+  "steps": [
+    { "type": "spawn", "unitType": "relay_sender", "teamId": 0, "x": 100, "y": 100, "alias": "sender" },
+    { "type": "spawn", "unitType": "relay_receiver", "teamId": 0, "x": 180, "y": 100, "alias": "receiver" },
+    { "type": "spawn", "unitType": "relay_receiver", "teamId": 1, "x": 120, "y": 100, "alias": "enemyReceiver" },
+    { "type": "wait", "ticks": 2 },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "sender" }, "actionName": "linkNearest" } },
+    { "type": "wait", "ticks": 10 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "sender" }, "expression": "memory.linkAcks==1 and memory.teleports==1 and self.transportingCount==0" }, "message": "发送端只绑定同队接收端并卸载一次" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "receiver" }, "expression": "memory.linkHits==1 and numberOfUnitsInTeam(withTag='relay_payload',withinRange=40)==1" }, "message": "接收端记录配对并在附近收到运输载荷" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "enemyReceiver" }, "expression": "memory.linkHits==0" }, "message": "敌方端点不参与配对" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "sender" }, "actionName": "linkNearest" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "receiver" }, "expression": "memory.linkHits==1 and numberOfUnitsInTeam(withTag='relay_payload',withinRange=40)==1" }, "message": "重复绑定不重复计数或复制载荷" },
+    { "type": "mutation", "mutation": { "kind": "killUnits", "unitIds": [{ "alias": "receiver" }] } },
+    { "type": "wait", "ticks": 5 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "sender" }, "expression": "memory.linkedReady==false and memory.disconnects==1" }, "message": "接收端销毁后发送端清除失效绑定" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "name": "有界数组编队消息协议",
+  "seed": 191,
+  "steps": [
+    { "type": "spawn", "unitType": "squad_leader", "teamId": 0, "x": 100, "y": 100, "alias": "leader" },
+    { "type": "wait", "ticks": 1 },
+    { "type": "spawn", "unitType": "squad_member", "teamId": 0, "x": 110, "y": 100, "alias": "memberA" },
+    { "type": "spawn", "unitType": "squad_member", "teamId": 0, "x": 115, "y": 100, "alias": "memberB" },
+    { "type": "spawn", "unitType": "squad_member", "teamId": 1, "x": 105, "y": 100, "alias": "enemyMember" },
+    { "type": "wait", "ticks": 3 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "leader" }, "expression": "memory.members.size==2 and memory.joins==2" }, "message": "领导者只登记两个同队成员" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "memberA" }, "expression": "memory.acks==1" }, "message": "成员收到一次登记确认" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "memberA" }, "actionName": "register" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "leader" }, "expression": "memory.members.size==2 and memory.joins==2" }, "message": "重复登记消息不会重复扩张数组" },
+    { "type": "mutation", "mutation": { "kind": "triggerAction", "unitId": { "alias": "leader" }, "actionName": "moveSquad" } },
+    { "type": "wait", "ticks": 2 },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "memberA" }, "expression": "memory.moves==1 and self.hasActiveWaypoint(type='move')" }, "message": "第一个成员收到参数化移动路径点" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "memberB" }, "expression": "memory.moves==1 and self.hasActiveWaypoint(type='move')" }, "message": "重复动作按数组长度恰好分发给第二个成员" },
+    { "type": "assert", "condition": { "kind": "unitLogic", "unit": { "alias": "enemyMember" }, "expression": "memory.acks==0 and memory.moves==0" }, "message": "敌方成员不会登记或接收编队命令" }
+  ]
+}

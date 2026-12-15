@@ -1,0 +1,92 @@
+[core]
+dont_load:true
+mass:60
+maxHp:160
+price:0
+radius:10
+tags:ordered_slot_allocator
+defineUnitMemory:unit requester, unit slot1, unit slot2, unit slot3, number requestHandled, number totalChecks, number grants, number failures, number releases
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[hiddenAction_receiveRequest]
+autoTriggerOnEvent:newMessage(withTag='slot_request')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource.teamId==self.teamId and eventSource.tags(includes='ordered_slot_payload') and eventSource!=memory.slot1 and eventSource!=memory.slot2 and eventSource!=memory.slot3 and (memory.requestHandled==1 or memory.requester!=eventSource)
+setUnitMemory:requester=eventSource,requestHandled=0
+alsoTriggerAction:trySlot1
+
+[hiddenAction_trySlot1]
+requireConditional:if memory.requestHandled==0
+setUnitMemory:totalChecks=memory.totalChecks+1
+alsoTriggerAction:grantSlot1,continueSlot2
+
+[hiddenAction_grantSlot1]
+requireConditional:if memory.requestHandled==0 and memory.slot1==nullUnit
+setUnitMemory:slot1=memory.requester,requestHandled=1,grants=memory.grants+1
+sendMessageTo:memory.requester
+sendMessageWithTags:slot_grant
+sendMessageWithData:slotId=1
+
+[hiddenAction_continueSlot2]
+requireConditional:if memory.requestHandled==0 and memory.slot1!=nullUnit
+alsoTriggerAction:trySlot2
+
+[hiddenAction_trySlot2]
+requireConditional:if memory.requestHandled==0
+setUnitMemory:totalChecks=memory.totalChecks+1
+alsoTriggerAction:grantSlot2,continueSlot3
+
+[hiddenAction_grantSlot2]
+requireConditional:if memory.requestHandled==0 and memory.slot2==nullUnit
+setUnitMemory:slot2=memory.requester,requestHandled=1,grants=memory.grants+1
+sendMessageTo:memory.requester
+sendMessageWithTags:slot_grant
+sendMessageWithData:slotId=2
+
+[hiddenAction_continueSlot3]
+requireConditional:if memory.requestHandled==0 and memory.slot2!=nullUnit
+alsoTriggerAction:trySlot3
+
+[hiddenAction_trySlot3]
+requireConditional:if memory.requestHandled==0
+setUnitMemory:totalChecks=memory.totalChecks+1
+alsoTriggerAction:grantSlot3,failRequest
+
+[hiddenAction_grantSlot3]
+requireConditional:if memory.requestHandled==0 and memory.slot3==nullUnit
+setUnitMemory:slot3=memory.requester,requestHandled=1,grants=memory.grants+1
+sendMessageTo:memory.requester
+sendMessageWithTags:slot_grant
+sendMessageWithData:slotId=3
+
+[hiddenAction_failRequest]
+requireConditional:if memory.requestHandled==0 and memory.slot3!=nullUnit
+setUnitMemory:requestHandled=1,failures=memory.failures+1
+sendMessageTo:memory.requester
+sendMessageWithTags:slot_deny
+
+[hiddenAction_releaseSlot1]
+autoTriggerOnEvent:newMessage(withTag='slot_release')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource==memory.slot1 and eventData(name='slotId',type='number')==1
+setUnitMemory:slot1=nullUnit,releases=memory.releases+1
+
+[hiddenAction_releaseSlot2]
+autoTriggerOnEvent:newMessage(withTag='slot_release')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource==memory.slot2 and eventData(name='slotId',type='number')==2
+setUnitMemory:slot2=nullUnit,releases=memory.releases+1
+
+[hiddenAction_releaseSlot3]
+autoTriggerOnEvent:newMessage(withTag='slot_release')
+autoTriggerOnEventRecursionLimit:2
+requireConditional:if eventSource==memory.slot3 and eventData(name='slotId',type='number')==3
+setUnitMemory:slot3=nullUnit,releases=memory.releases+1

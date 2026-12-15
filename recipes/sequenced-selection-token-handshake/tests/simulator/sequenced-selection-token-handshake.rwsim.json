@@ -1,0 +1,374 @@
+{
+  "schemaVersion": "1.0",
+  "name": "带_epoch_与有界重传的顺序令牌",
+  "seed": 283,
+  "steps": [
+    {
+      "type": "spawn",
+      "unitType": "token_scheduler",
+      "teamId": 0,
+      "x": 100,
+      "y": 100,
+      "alias": "scheduler"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 110,
+      "y": 100,
+      "alias": "selector1"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 120,
+      "y": 100,
+      "alias": "selector3"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 130,
+      "y": 100,
+      "alias": "selector2"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 140,
+      "y": 100,
+      "alias": "selector4"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_scheduler",
+      "teamId": 0,
+      "x": 400,
+      "y": 100,
+      "alias": "failingScheduler"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 410,
+      "y": 100,
+      "alias": "failSelector1"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 420,
+      "y": 100,
+      "alias": "failSelector3"
+    },
+    {
+      "type": "spawn",
+      "unitType": "token_selector",
+      "teamId": 0,
+      "x": 430,
+      "y": 100,
+      "alias": "failSelector4"
+    },
+    {
+      "type": "wait",
+      "ticks": 1
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector1"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 1
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector1"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 0
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector3"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 3
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector3"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 1
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector2"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 2
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector2"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 4
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector4"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 4
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "selector4"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 0
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "failSelector1"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 1
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "failSelector1"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 0
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "failSelector3"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 3
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "failSelector3"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 0
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "failSelector4"
+        },
+        "memoryName": "selectorId",
+        "operation": "set",
+        "value": 4
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "memory",
+        "unitId": {
+          "alias": "failSelector4"
+        },
+        "memoryName": "ackAfter",
+        "operation": "set",
+        "value": 0
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "scheduler"
+        },
+        "actionName": "beginSequence"
+      }
+    },
+    {
+      "type": "mutation",
+      "mutation": {
+        "kind": "triggerAction",
+        "unitId": {
+          "alias": "failingScheduler"
+        },
+        "actionName": "beginSequence"
+      }
+    },
+    {
+      "type": "waitUntil",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "scheduler"
+        },
+        "expression": "memory.completed==1"
+      },
+      "deadlineTick": 500
+    },
+    {
+      "type": "waitUntil",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "failingScheduler"
+        },
+        "expression": "memory.failures==1"
+      },
+      "deadlineTick": 600
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "scheduler"
+        },
+        "expression": "memory.trace==1324 and memory.handoffs==4 and memory.failures==0 and memory.waiting==0"
+      },
+      "message": "四步令牌严格按 1、3、2、4 完成"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "selector1"
+        },
+        "expression": "memory.deliveries==1 and memory.acks==1"
+      },
+      "message": "首持有者在初次广播确认"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "selector3"
+        },
+        "expression": "memory.deliveries==2 and memory.acks==1"
+      },
+      "message": "第二持有者在一次重传后确认"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "selector2"
+        },
+        "expression": "memory.deliveries==5 and memory.acks==1"
+      },
+      "message": "第三持有者达到初次加四次重传的紧上界"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "selector4"
+        },
+        "expression": "memory.deliveries==1 and memory.acks==1"
+      },
+      "message": "末持有者只确认一次"
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "failingScheduler"
+        },
+        "expression": "memory.trace==13 and memory.handoffs==2 and memory.attempt==4 and memory.waiting==0 and memory.completed==0"
+      },
+      "message": "缺失持有者在四次重传后进入确定失败"
+    },
+    {
+      "type": "wait",
+      "ticks": 60
+    },
+    {
+      "type": "assert",
+      "condition": {
+        "kind": "unitLogic",
+        "unit": {
+          "alias": "failingScheduler"
+        },
+        "expression": "memory.failures==1 and memory.trace==13 and memory.waiting==0"
+      },
+      "message": "失败后队列不复活且状态不继续扩张"
+    }
+  ]
+}

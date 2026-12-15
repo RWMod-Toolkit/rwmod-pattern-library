@@ -1,0 +1,17 @@
+[core]
+dont_load:true
+mass:10
+maxHp:40
+price:0
+radius:5
+tags:death_branch
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:AIR
+moveSpeed:0.5
+
+[attack]
+canAttack:false

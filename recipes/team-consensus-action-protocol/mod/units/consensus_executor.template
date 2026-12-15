@@ -1,0 +1,52 @@
+[core]
+dont_load:true
+mass:30
+maxHp:140
+price:0
+radius:6
+tags:consensus_executor
+defineUnitMemory:number appliedEpoch, number effectCount, number dropNextReceipt, number receipts, number duplicateCommits, number commitEpoch, number commitDuplicate, unit coordinator
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
+
+[resource_consensus_effect]
+hidden:true
+
+[hiddenAction_applyFreshCommit]
+requireConditional:if memory.commitDuplicate<1 and memory.commitEpoch>memory.appliedEpoch
+setUnitMemory:appliedEpoch=memory.commitEpoch,effectCount=memory.effectCount+1
+addResources:consensus_effect=1
+alsoTriggerAction:sendReceipt,dropReceipt
+
+[hiddenAction_acceptDuplicateCommit]
+requireConditional:if memory.commitDuplicate>0 and memory.commitEpoch==memory.appliedEpoch
+setUnitMemory:duplicateCommits=memory.duplicateCommits+1
+alsoTriggerAction:sendReceipt
+
+[hiddenAction_sendReceipt]
+requireConditional:if memory.coordinator!=nullUnit and memory.dropNextReceipt<1
+setUnitMemory:receipts=memory.receipts+1
+sendMessageTo:memory.coordinator
+sendMessageWithTags:consensus_effect_done
+sendMessageWithData:epoch=memory.appliedEpoch
+
+[hiddenAction_dropReceipt]
+requireConditional:if memory.dropNextReceipt>0
+setUnitMemory:dropNextReceipt=0
+
+[action_resendReceipt]
+text:重发完成回执
+alsoTriggerAction:sendReceipt
+[hiddenAction_receiveCommit]
+autoTriggerOnEvent:newMessage(withTag='consensus_commit')
+autoTriggerOnEventRecursionLimit:3
+requireConditional:if eventSource.teamId==self.teamId
+setUnitMemory:commitEpoch=eventData(name='epoch',type='number'),commitDuplicate=select(eventData(name='epoch',type='number')<=memory.appliedEpoch,1,0),coordinator=eventData(name='coordinator',type='unit')
+alsoTriggerAction:applyFreshCommit,acceptDuplicateCommit

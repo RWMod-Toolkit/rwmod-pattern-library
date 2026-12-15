@@ -1,0 +1,25 @@
+[core]
+mass:500
+maxHp:500
+price:0
+radius:22
+tags:carrier_core
+defineUnitMemory:number interceptCount
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:LAND
+moveSpeed:0.4
+
+[attack]
+canAttack:false
+
+[attachment_anti_nuke]
+x:0
+y:-18
+onCreateSpawnUnitOf:anti_nuke_mount
+addTransportedUnits:true
+redirectDamageToParent:true
+setDrawLayerOnTop:true

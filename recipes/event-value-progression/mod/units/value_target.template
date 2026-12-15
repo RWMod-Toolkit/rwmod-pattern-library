@@ -1,0 +1,16 @@
+[core]
+dont_load:true
+mass:20
+maxHp:20
+price:60
+radius:6
+tags:value_target
+
+[graphics]
+image:SHARED:blank.png
+
+[movement]
+movementType:NONE
+
+[attack]
+canAttack:false
